@@ -1,0 +1,19 @@
+{
+  "project": "Cyber Lab Pro",
+  "environment": "local_training",
+  "allowed_hosts": [
+    "127.0.0.1"
+  ],
+  "allowed_ports": [
+    9000,
+    9001,
+    9002,
+    9003,
+    9004,
+    9005,
+    9006
+  ],
+  "production_testing": false,
+  "destructive_testing": false,
+  "real_customer_data": false
+}

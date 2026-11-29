@@ -1,0 +1,10 @@
+{
+  "units": 100,
+  "pages": 783,
+  "questions": 618,
+  "codeReferences": 330,
+  "labReferences": 94,
+  "libraryEntries": 60,
+  "homework": 98,
+  "scope": "Structural and reference checks only; not scientific or Android runtime validation"
+}

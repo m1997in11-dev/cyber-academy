@@ -1,0 +1,153 @@
+test_admin (test_p03.Tests.test_admin) ... ok
+test_agent (test_p03.Tests.test_agent) ... ok
+test_denied (test_p03.Tests.test_denied) ... ok
+test_duplicate (test_p03.Tests.test_duplicate) ... ok
+test_guest (test_p03.Tests.test_guest) ... ok
+test_isolation (test_p03.Tests.test_isolation) ... ok
+test_payment (test_p03.Tests.test_payment) ... ok
+test_price (test_p03.Tests.test_price) ... ok
+test_quantity (test_p03.Tests.test_quantity) ... ok
+test_seats (test_p03.Tests.test_seats) ... ok
+test_flow (test_p03_api.TestAPI.test_flow) ... ok
+test_baseline (test_p11_14.Labs.test_baseline) ... ok
+test_finding (test_p11_14.Labs.test_finding) ... ok
+test_other (test_p11_14.Labs.test_other) ... ok
+test_owner (test_p11_14.Labs.test_owner) ... ok
+test_password (test_p11_14.Labs.test_password) ... ok
+test_report (test_p11_14.Labs.test_report) ... ok
+test_salt (test_p11_14.Labs.test_salt) ... ok
+test_scope (test_p11_14.Labs.test_scope) ... ok
+test_tenant (test_p11_14.Labs.test_tenant) ... ok
+test_apostrophe (test_p15_18.Labs.test_apostrophe) ... ok
+test_bool (test_p15_18.Labs.test_bool) ... ok
+test_extra (test_p15_18.Labs.test_extra) ... ok
+test_fail (test_p15_18.Labs.test_fail) ... ok
+test_headers (test_p15_18.Labs.test_headers) ... ok
+test_invalid (test_p15_18.Labs.test_invalid) ... ok
+test_missing (test_p15_18.Labs.test_missing) ... ok
+test_missing_header (test_p15_18.Labs.test_missing_header) ... ok
+test_pass (test_p15_18.Labs.test_pass) ... ok
+test_price (test_p15_18.Labs.test_price) ... ok
+test_unknown (test_p15_18.Labs.test_unknown) ... ok
+test_admin_mfa (test_p19_22.Labs.test_admin_mfa) ... ok
+test_control (test_p19_22.Labs.test_control) ... ok
+test_csrf (test_p19_22.Labs.test_csrf) ... ok
+test_empty (test_p19_22.Labs.test_empty) ... ok
+test_escape (test_p19_22.Labs.test_escape) ... ok
+test_expiry (test_p19_22.Labs.test_expiry) ... ok
+test_file (test_p19_22.Labs.test_file) ... ok
+test_origin (test_p19_22.Labs.test_origin) ... ok
+test_other (test_p19_22.Labs.test_other) ... ok
+test_owner (test_p19_22.Labs.test_owner) ... ok
+test_revoked (test_p19_22.Labs.test_revoked) ... ok
+test_session (test_p19_22.Labs.test_session) ... ok
+test_size (test_p19_22.Labs.test_size) ... ok
+test_tenant (test_p19_22.Labs.test_tenant) ... ok
+test_type (test_p19_22.Labs.test_type) ... ok
+test_alerts (test_p23_26.Labs.test_alerts) ... ok
+test_denied_job (test_p23_26.Labs.test_denied_job) ... ok
+test_document (test_p23_26.Labs.test_document) ... ok
+test_job (test_p23_26.Labs.test_job) ... ok
+test_owner (test_p23_26.Labs.test_owner) ... ok
+test_payment (test_p23_26.Labs.test_payment) ... ok
+test_price (test_p23_26.Labs.test_price) ... ok
+test_provider (test_p23_26.Labs.test_provider) ... ok
+test_quantity (test_p23_26.Labs.test_quantity) ... ok
+test_unknown_document (test_p23_26.Labs.test_unknown_document) ... ok
+test_unknown_event (test_p23_26.Labs.test_unknown_event) ... ok
+test_alert (test_p27_30.Tests.test_alert) ... ok
+test_empty (test_p27_30.Tests.test_empty) ... ok
+test_expired (test_p27_30.Tests.test_expired) ... ok
+test_match (test_p27_30.Tests.test_match) ... ok
+test_metrics (test_p27_30.Tests.test_metrics) ... ok
+test_naive (test_p27_30.Tests.test_naive) ... ok
+test_parse (test_p27_30.Tests.test_parse) ... ok
+test_window (test_p27_30.Tests.test_window) ... ok
+test_approval (test_p31_34.Tests.test_approval) ... ok
+test_approved (test_p31_34.Tests.test_approved) ... ok
+test_change (test_p31_34.Tests.test_change) ... ok
+test_empty (test_p31_34.Tests.test_empty) ... ok
+test_hash (test_p31_34.Tests.test_hash) ... ok
+test_hold (test_p31_34.Tests.test_hold) ... ok
+test_hunt (test_p31_34.Tests.test_hunt) ... ok
+test_network (test_p31_34.Tests.test_network) ... ok
+test_closed (test_p38.Tests.test_closed) ... ok
+test_denied (test_p38.Tests.test_denied) ... ok
+test_open (test_p38.Tests.test_open) ... ok
+test_recon_denied (test_p38.Tests.test_recon_denied) ... ok
+test_recon_headers (test_p38.Tests.test_recon_headers) ... ok
+test_report (test_p38.Tests.test_report) ... ok
+test_timeout (test_p38.Tests.test_timeout) ... ok
+test_p39 (unittest.loader._FailedTest.test_p39) ... ERROR
+test_health (test_p40.TestController.test_health) ... /usr/lib/python3.13/unittest/mock.py:2594: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7f8efe7ec130>
+  return tuple.__new__(cls, (args, kwargs))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_offline (test_p40.TestController.test_offline) ... ok
+test_scope (test_p40.TestController.test_scope) ... ok
+test_start (test_p40.TestController.test_start) ... ok
+test_stop (test_p40.TestController.test_stop) ... ok
+test_audit (test_v55.Tests.test_audit) ... ok
+test_correlation (test_v55.Tests.test_correlation) ... ok
+test_empty (test_v55.Tests.test_empty) ... ok
+test_invalid_ioc (test_v55.Tests.test_invalid_ioc) ... ok
+test_ioc (test_v55.Tests.test_ioc) ... ok
+test_isolation (test_v55.Tests.test_isolation) ... ok
+test_metrics (test_v55.Tests.test_metrics) ... ok
+test_normalize (test_v55.Tests.test_normalize) ... ok
+test_order (test_v55.Tests.test_order) ... ok
+test_schema (test_v55.Tests.test_schema) ... ok
+test_allowlist (test_v56.Tests.test_allowlist) ... ok
+test_approval (test_v56.Tests.test_approval) ... ok
+test_approved (test_v56.Tests.test_approved) ... ok
+test_evidence (test_v56.Tests.test_evidence) ... ok
+test_file (test_v56.Tests.test_file) ... ok
+test_final (test_v56.Tests.test_final) ... ok
+test_hunt (test_v56.Tests.test_hunt) ... ok
+test_invalid (test_v56.Tests.test_invalid) ... ok
+test_network (test_v56.Tests.test_network) ... ok
+test_transition (test_v56.Tests.test_transition) ... ok
+test_unknown (test_v56.Tests.test_unknown) ... ok
+test_complete (test_v57.Labs.test_complete) ... ok
+test_container_missing (test_v57.Labs.test_container_missing) ... ok
+test_container_ready (test_v57.Labs.test_container_ready) ... ok
+test_guest (test_v57.Labs.test_guest) ... ok
+test_management (test_v57.Labs.test_management) ... ok
+test_missing (test_v57.Labs.test_missing) ... ok
+test_release_fail (test_v57.Labs.test_release_fail) ... ok
+test_release_missing (test_v57.Labs.test_release_missing) ... ok
+test_release_pass (test_v57.Labs.test_release_pass) ... ok
+test_unknown (test_v57.Labs.test_unknown) ... ok
+test_wan (test_v57.Labs.test_wan) ... ok
+test_allowed (test_v58.Labs.test_allowed) ... ok
+test_complete (test_v58.Labs.test_complete) ... ok
+test_device (test_v58.Labs.test_device) ... ok
+test_failed (test_v58.Labs.test_failed) ... ok
+test_invalid (test_v58.Labs.test_invalid) ... ok
+test_mfa (test_v58.Labs.test_mfa) ... ok
+test_missing (test_v58.Labs.test_missing) ... ok
+test_risk (test_v58.Labs.test_risk) ... ok
+test_role (test_v58.Labs.test_role) ... ok
+test_tenant (test_v58.Labs.test_tenant) ... ok
+
+======================================================================
+ERROR: test_p39 (unittest.loader._FailedTest.test_p39)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_p39
+Traceback (most recent call last):
+  File "/usr/lib/python3.13/unittest/loader.py", line 396, in _find_test_path
+    module = self._get_module_from_name(name)
+  File "/usr/lib/python3.13/unittest/loader.py", line 339, in _get_module_from_name
+    __import__(name)
+    ~~~~~~~~~~^^^^^^
+  File "/mnt/data/cyber-v58/lab-examples/test_p39.py", line 4, in <module>
+    from p02_service import create_app
+  File "/mnt/data/cyber-v58/lab-examples/p02_service.py", line 3, in <module>
+    from flask import Flask, jsonify
+ModuleNotFoundError: No module named 'flask'
+
+
+----------------------------------------------------------------------
+Ran 128 tests in 2.163s
+
+FAILED (errors=1)

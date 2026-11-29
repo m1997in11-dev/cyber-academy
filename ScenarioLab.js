@@ -1,0 +1,10 @@
+import React,{useState} from 'react';
+import {View,TouchableOpacity,StyleSheet} from 'react-native';
+import {Text} from './ui';
+export default function ScenarioLab({lab,evaluate,id,page}){
+ const [choice,C]=useState(null),[history,H]=useState([]);
+ if(!lab||page!==0)return null;
+ const select=i=>{C(i);H(old=>old.includes(i)?old:[...old,i]);};
+ return <View style={s.box}><Text style={s.caption}>INTERACTIVE LAB</Text><Text style={s.title}>{lab[0]}</Text><Text style={s.text}>{lab[1]}</Text><Text style={s.text}>{history.length} / {lab[2].length} خيارات تمت تجربتها</Text><View style={s.track}><View style={[s.fill,{width:`${history.length/lab[2].length*100}%`}]}/></View>{lab[2].map((option,i)=><TouchableOpacity key={i} accessibilityRole="button" accessibilityState={{selected:choice===i}} onPress={()=>select(i)} style={[s.button,choice===i&&s.selected]}><Text style={s.option}>{history.includes(i)?'✓  ':''}{option}</Text></TouchableOpacity>)}{choice!==null&&<View style={s.result} accessibilityLiveRegion="polite"><Text style={s.caption}>RESULT</Text><Text style={s.title}>{String(evaluate(id,choice))}</Text><Text style={s.text}>{lab[4]}</Text></View>}{history.length===lab[2].length&&<Text style={s.text}>جربت جميع الخيارات. قارن النتائج قبل الانتقال.</Text>}<TouchableOpacity accessibilityRole="button" onPress={()=>{C(null);H([])}} style={s.button}><Text style={s.text}>إعادة المحاكاة</Text></TouchableOpacity></View>;
+}
+const s=StyleSheet.create({box:{padding:14,gap:12,borderWidth:1,borderColor:'#19b5c5',borderRadius:14},caption:{color:'#94a3b8',fontSize:12,writingDirection:'ltr'},title:{color:'#5eead4',fontSize:18,fontWeight:'bold',textAlign:'center'},text:{color:'#e2e8f0',textAlign:'right',fontSize:16,lineHeight:26},option:{color:'#e2e8f0',writingDirection:'ltr',textAlign:'left',fontSize:16},button:{backgroundColor:'#16383e',padding:14,minHeight:48,borderRadius:9,borderWidth:1,borderColor:'#334155'},selected:{borderColor:'#5eead4',backgroundColor:'#164e63'},result:{padding:14,backgroundColor:'#102b32',borderRadius:9,gap:8},track:{height:7,backgroundColor:'#334155',borderRadius:6,overflow:'hidden'},fill:{height:7,backgroundColor:'#19b5c5'}});

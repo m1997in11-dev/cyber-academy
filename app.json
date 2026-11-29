@@ -1,0 +1,16 @@
+{
+  "expo": {
+    "name": "Cyber Academy",
+    "slug": "cyber-academy",
+    "version": "0.1.80",
+    "android": {
+      "package": "com.cyberacademy.learning",
+      "versionCode": 80
+    },
+    "orientation": "portrait",
+    "userInterfaceStyle": "dark",
+    "plugins": [
+      "expo-font"
+    ]
+  }
+}
