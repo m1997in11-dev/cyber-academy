@@ -129,7 +129,7 @@ function GenericVisual({id=1}){
  const icons=id<=9?['phone-portrait-outline',id===7?'globe-outline':id===4||id===5?'wifi-outline':'server-outline']:id<=18?['terminal-outline','document-text-outline']:id>=51&&id<=60||id>=126&&id<=140?['document-text-outline','search-outline']:['laptop-outline','shield-checkmark-outline'];
  return <View style={{backgroundColor:'#172437',padding:14,borderRadius:12,gap:12}}>
  <Text style={{color:'#fff',textAlign:'right',fontSize:17,fontWeight:'600'}}>كيف تعمل التقنية؟</Text>
- <View style={{flexDirection:'row',direction:'ltr',alignItems:'center'}}>
+ <View style={{flexDirection:'row',writingDirection:'ltr',alignItems:'center'}}>
  {[left,right].map((label,i)=><React.Fragment key={i}>{i===1&&<View style={{flex:0.8,height:56,justifyContent:'center'}}><View style={{height:2,backgroundColor:'#64748b'}}/><Animated.View style={{position:'absolute',left:motion.interpolate({inputRange:[0,1],outputRange:reverse?['80%','0%']:['0%','80%']}),opacity:step?1:0}}><Ionicons name={reverse?'arrow-back-circle':'arrow-forward-circle'} size={24} color='#5eead4'/></Animated.View></View>}<View style={{flex:1,alignItems:'center',gap:6}}><Ionicons name={icons[i]} size={46} color={i?'#a78bfa':'#38bdf8'}/><Text style={{color:'#e2e8f0',fontSize:12,textAlign:'center',writingDirection:'ltr'}}>{label}</Text></View></React.Fragment>)}
  </View><Text style={{color:'#5eead4',textAlign:'right'}}>المرحلة {step+1} من {steps.length}</Text>
  {steps.map((label,i)=><TouchableOpacity key={i} accessibilityRole="button" onPress={()=>S(i)} style={{padding:10,borderRadius:8,backgroundColor:i===step?'#164e63':'#0e1623'}}><Text style={{color:i===step?'#fff':'#cbd5e1',textAlign:'right',lineHeight:24}}>{i+1}. {label}</Text></TouchableOpacity>)}
