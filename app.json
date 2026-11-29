@@ -11,6 +11,12 @@
     "userInterfaceStyle": "dark",
     "plugins": [
       "expo-font"
-    ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "d90b5171-f25b-4835-a53f-91a22cf69f79"
+      }
+    },
+    "owner": "um-safar"
   }
 }
