@@ -64,6 +64,14 @@ export const professional=[
         "فحص جاهزية المختبر",
         "احفظ الملف باسم p01_check.py ثم نفذ python p01_check.py. النتيجة 14/14 متوقعة فقط عند توفر جميع الأدوات.",
         "import shutil\nimport importlib.util\nimport json\n\nCOMMANDS = ['python','nmap','curl','openssl','ssh','dig','sqlite3','git','bandit','pip-audit']\nMODULES = ['flask','requests','scapy','rich']\n\ndef check():\n    return {**{x: bool(shutil.which(x)) for x in COMMANDS},\n            **{x: importlib.util.find_spec(x) is not None for x in MODULES}}\n\nif __name__ == '__main__':\n    results = check()\n    print(json.dumps(results, indent=2))\n    print(f'Ready: {sum(results.values())}/{len(results)}')\n"
+      ],
+      [
+        "فهم بيئة Python بالتفصيل",
+        "المفسر داخل .venv يستخدم مكتبات المشروع بدلا من المكتبات العامة؛ لا يمنع الوصول إلى ملفات الهاتف."
+      ],
+      [
+        "تطبيق للتحقق من الفهم",
+        "قارن مسار sys.executable قبل التفعيل وبعده؛ إذا لم يتغير المسار فتحقق من تفعيل البيئة.\nدوّن النتيجة المتوقعة والنتيجة الفعلية. إذا اختلفتا فراجع إعدادات المختبر قبل الاستنتاج."
       ]
     ],
     "quiz": [
@@ -186,6 +194,14 @@ export const professional=[
         "لوحة إدارة المختبر عبر المتصفح",
         "احفظ الملف باسم p02_dashboard.py بجوار p02_control.py وp02_service.py. شغل python p02_dashboard.py ثم افتح http://127.0.0.1:9090. تحتاج الخدمات إلى Flask. لا تعرض اللوحة خارج الهاتف.",
         "\"\"\"Local browser dashboard for the six training services.\"\"\"\nimport atexit\nimport json\nimport secrets\nfrom http.server import BaseHTTPRequestHandler, HTTPServer\nfrom p02_control import Controller, PORTS\n\nHOST = '127.0.0.1:9090'\nORIGIN = 'http://' + HOST\nTOKEN = secrets.token_urlsafe(32)\ncontroller = Controller()\nNAMES = ['Travel Booking', 'API Security', 'Identity', 'Mini SIEM', 'Network Control', 'Forensics']\nHTML = '''<!doctype html><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>Cyber Lab</title><style>body{background:#0b1220;color:white;font:16px sans-serif;padding:20px}article{background:#172437;padding:16px;margin:12px 0;border-radius:12px}button{padding:10px;margin:5px;background:#19b5c5;border:0;border-radius:6px}h1{color:#19b5c5}</style><h1>Cyber Lab Controller</h1><p>Local training only</p><main id=\"services\"></main><p id=\"error\"></p><script>const token=TOKEN_PLACEHOLDER; async function refresh(){try{const r=await fetch('/api/status');if(!r.ok)throw Error('Status failed');const data=await r.json();const main=document.getElementById('services');main.replaceChildren();for(const s of data){const a=document.createElement('article');const h=document.createElement('p');h.textContent=s.name+' | '+s.port+' | '+s.status;a.append(h);for(const action of ['start','stop']){const b=document.createElement('button');b.textContent=action.toUpperCase();b.onclick=async()=>{try{const r=await fetch('/api/'+action+'/'+s.port,{method:'POST',headers:{'X-Control-Token':token}});if(!r.ok)throw Error('Action failed');await refresh()}catch(e){document.getElementById('error').textContent=e.message}};a.append(b)}main.append(a)}document.getElementById('error').textContent=''}catch(e){document.getElementById('error').textContent=e.message}}refresh();setInterval(refresh,4000);</script>'''\n\ndef permitted(host, origin=None, token=None, write=False):\n    return host == HOST and (not write or (origin == ORIGIN and secrets.compare_digest(token or '', TOKEN)))\n\nclass Handler(BaseHTTPRequestHandler):\n    def reply(self, status, body, kind='application/json'):\n        if not isinstance(body, str):\n            body = json.dumps(body)\n        data = body.encode()\n        self.send_response(status)\n        self.send_header('Content-Type', kind + '; charset=utf-8')\n        self.send_header('Cache-Control', 'no-store')\n        self.send_header('X-Frame-Options', 'DENY')\n        self.send_header('X-Content-Type-Options', 'nosniff')\n        self.send_header('Content-Length', str(len(data)))\n        self.end_headers()\n        self.wfile.write(data)\n\n    def do_GET(self):\n        if not permitted(self.headers.get('Host')):\n            return self.reply(403, {'error':'denied'})\n        if self.path == '/':\n            return self.reply(200, HTML.replace('TOKEN_PLACEHOLDER', json.dumps(TOKEN)), 'text/html')\n        if self.path == '/api/status':\n            return self.reply(200, [{'name':n,'port':p,'status':controller.status(p)} for p,n in zip(PORTS,NAMES)])\n        self.reply(404, {'error':'not found'})\n\n    def do_POST(self):\n        if not permitted(self.headers.get('Host'), self.headers.get('Origin'), self.headers.get('X-Control-Token'), True):\n            return self.reply(403, {'error':'denied'})\n        parts = self.path.split('/')\n        if len(parts) != 4 or parts[1] != 'api' or parts[2] not in ('start','stop') or parts[3] not in map(str, PORTS):\n            return self.reply(404, {'error':'not found'})\n        try:\n            getattr(controller, parts[2])(int(parts[3]))\n        except OSError:\n            return self.reply(500, {'error':'service action failed'})\n        self.reply(200, {'status':'requested'})\n\nif __name__ == '__main__':\n    atexit.register(controller.close)\n    with HTTPServer(('127.0.0.1',9090), Handler) as server:\n        try:\n            server.serve_forever()\n        except KeyboardInterrupt:\n            pass\n"
+      ],
+      [
+        "فهم جاهزية الخدمة بالتفصيل",
+        "العملية قد تعمل بينما منفذها غير جاهز؛ افصل حالة العملية عن فحص HTTP."
+      ],
+      [
+        "تطبيق للتحقق من الفهم",
+        "أوقف خدمة المختبر ثم شغلها وقارن حالة العملية واستجابة فحص الصحة؛ لا تعتبر PID وحده نجاحا.\nدوّن النتيجة المتوقعة والنتيجة الفعلية. إذا اختلفتا فراجع إعدادات المختبر قبل الاستنتاج."
       ]
     ],
     "quiz": [
@@ -308,6 +324,14 @@ export const professional=[
         "اختبار واجهة الحجوزات",
         "ضع الملف بجوار ملفات المختبر ثم نفذ python test_p03_api.py. الاختبار يستدعي منطق API مباشرة دون اتصال شبكي.",
         "import unittest\nfrom p03_api import API\nclass TestAPI(unittest.TestCase):\n    def test_flow(self):\n        a=API()\n        def call(m,p,d=None,t=''): return a.handle(m,p,d or {},t)\n        self.assertEqual(call('GET','/api/bookings')[0],401)\n        self.assertEqual(call('POST','/api/login',{'username':'customer_a','password':'wrong'})[0],401)\n        tokens={n:call('POST','/api/login',{'username':n,'password':p})[1]['token'] for n,p in a.credentials.items()}\n        c,b,g,admin=tokens.values()\n        self.assertEqual(call('POST','/api/bookings',{'flight_id':1,'quantity':1,'price':1},c)[0],400)\n        status,booking=call('POST','/api/bookings',{'flight_id':1,'quantity':2},c)\n        self.assertEqual(status,201)\n        self.assertEqual(call('GET','/api/bookings',t=c)[1][0]['total'],50000)\n        self.assertEqual(call('GET','/api/bookings',t=b)[1],[])\n        self.assertEqual(call('GET','/api/bookings',t=g)[1],[])\n        path='/api/payments/'+str(booking['id'])\n        self.assertEqual(call('POST',path,t=c)[0],403)\n        self.assertEqual(call('POST',path,t=admin)[1]['amount'],50000)\n        self.assertEqual(call('POST',path,t=admin)[0],409)\n        self.assertEqual(call('POST','/api/logout',t=c)[0],200)\n        self.assertEqual(call('GET','/api/bookings',t=c)[0],401)\nif __name__=='__main__': unittest.main()\n"
+      ],
+      [
+        "فهم حساب السعر بالتفصيل",
+        "الخادم يقرأ سعر الرحلة من قاعدة البيانات ويضربه في العدد؛ السنتات الصحيحة تمنع أخطاء الكسور العشرية."
+      ],
+      [
+        "تطبيق للتحقق من الفهم",
+        "قارن حجز تذكرة واحدة وتذكرتين من بيانات المختبر؛ يجب أن يتضاعف السعر الأساسي دون قبول سعر من العميل.\nدوّن النتيجة المتوقعة والنتيجة الفعلية. إذا اختلفتا فراجع إعدادات المختبر قبل الاستنتاج."
       ]
     ],
     "quiz": [
@@ -410,6 +434,14 @@ export const professional=[
         "أوامر التحقق الإضافية",
         "نفذ بعد تجهيز الملفات والمتطلبات السابقة. النتائج تعتمد على بيئتك.",
         "curl -i http://127.0.0.1:9002/health"
+      ],
+      [
+        "فهم الهوية بالتفصيل",
+        "رمز التحقق مؤقت، والجلسة لها مدة مستقلة؛ الدور يحدد العمليات المسموحة بعد الدخول."
+      ],
+      [
+        "تطبيق للتحقق من الفهم",
+        "اختبر انتهاء الرمز وطلب عميل لوظيفة إدارية؛ يجب رفض الحالتين حتى لو كانت بيانات أخرى صحيحة.\nدوّن النتيجة المتوقعة والنتيجة الفعلية. إذا اختلفتا فراجع إعدادات المختبر قبل الاستنتاج."
       ]
     ],
     "quiz": [
@@ -521,6 +553,14 @@ export const professional=[
       [
         "التحقق من الارتباط الزمني",
         "غيّر الفاصل بين المحاولات إلى 20 ثانية ولاحظ أن خمس محاولات لن تقع ضمن نافذة 60 ثانية. احذف assert الخاص بالسيناريو الأول عند تجربة سيناريو مختلف. لا تخلط السجلات الاصطناعية بسجلات الخدمات الفعلية."
+      ],
+      [
+        "فهم ارتباط الأحداث بالتفصيل",
+        "اجمع الأحداث حسب الهوية والمصدر والوقت، لا حسب عدد الأخطاء الإجمالي فقط."
+      ],
+      [
+        "تطبيق للتحقق من الفهم",
+        "قارن خمس حالات فشل لنفس الهوية بخمس حالات موزعة؛ راجع سبب التنبيه ولا تصنفه اختراقا مؤكدا.\nدوّن النتيجة المتوقعة والنتيجة الفعلية. إذا اختلفتا فراجع إعدادات المختبر قبل الاستنتاج."
       ]
     ],
     "quiz": [
@@ -642,6 +682,14 @@ export const professional=[
         "اختبارات النطاق",
         "نفذ من مجلد cyberlab-pro. الأول يسمح والثاني يرفض.",
         "python tools/scope_check.py 127.0.0.1 9000\npython tools/scope_check.py 127.0.0.1 22"
+      ],
+      [
+        "فهم النطاق بالتفصيل",
+        "وثيقة النطاق تحدد الأصول والفترة والعمليات المسموحة وشروط الإيقاف."
+      ],
+      [
+        "تطبيق للتحقق من الفهم",
+        "راجع قائمة المختبر المحلية وحدد ما يقع خارجها؛ توقف عند أي وجهة غير مصرح بها.\nدوّن النتيجة المتوقعة والنتيجة الفعلية. إذا اختلفتا فراجع إعدادات المختبر قبل الاستنتاج."
       ]
     ],
     "quiz": [
@@ -753,6 +801,14 @@ export const professional=[
         "تحليل ترويسات الخدمات المحلية",
         "يفحص المنافذ المحلية المسموح بها فقط. يحتاج requests وملف سياسة P06. يحفظ التقرير في reports.\nFile: lab-examples/p07_recon.py",
         "import json\nfrom pathlib import Path\nimport requests\nfrom tools.scope_check import allowed\n\nHOST = '127.0.0.1'\nHEADERS = ['Content-Security-Policy', 'X-Frame-Options', 'X-Content-Type-Options', 'Cache-Control', 'Referrer-Policy']\n\ndef collect(session, port, path='/'):\n    if not allowed(HOST, port):\n        return {'port': port, 'status': 'denied'}\n    try:\n        with session.get(f'http://{HOST}:{port}{path}', timeout=3, allow_redirects=False, stream=True) as r:\n            return {'port': port, 'path': path, 'status': r.status_code, 'server': r.headers.get('Server'), 'headers': {h: r.headers.get(h) for h in HEADERS}}\n    except requests.RequestException:\n        return {'port': port, 'path': path, 'status': 'unreachable'}\n\nif __name__ == '__main__':\n    with requests.Session() as session:\n        session.trust_env = False\n        results = [collect(session, p) for p in range(9000, 9006)]\n    out = Path(__file__).parent / 'reports'\n    out.mkdir(exist_ok=True)\n    (out / 'p07-recon.json').write_text(json.dumps(results, indent=2))\n    print(json.dumps(results, indent=2))\n"
+      ],
+      [
+        "فهم جرد الأصول بالتفصيل",
+        "المعلومة المرصودة تختلف عن الاستنتاج؛ سجل مصدرها وتاريخها ودرجة الثقة."
+      ],
+      [
+        "تطبيق للتحقق من الفهم",
+        "أنشئ جدول أصول المختبر من إعداداته وقارن الأسماء بالعناوين؛ ضع علامة غير مؤكد عند غياب الدليل.\nدوّن النتيجة المتوقعة والنتيجة الفعلية. إذا اختلفتا فراجع إعدادات المختبر قبل الاستنتاج."
       ]
     ],
     "quiz": [
@@ -864,6 +920,14 @@ export const professional=[
         "ماسح المنافذ المحلي",
         "يميز بين المنفذ المفتوح والمغلق وعدم الاستجابة. لا يختبر أي عنوان خارجي.\nFile: lab-examples/p08_scanner.py",
         "import socket\nimport json\nfrom pathlib import Path\nfrom tools.scope_check import allowed\n\nHOST = '127.0.0.1'\n\ndef scan(port):\n    if not allowed(HOST, port):\n        return 'denied'\n    try:\n        with socket.create_connection((HOST, port), timeout=2):\n            return 'open'\n    except ConnectionRefusedError:\n        return 'closed'\n    except TimeoutError:\n        return 'no_response'\n    except OSError:\n        return 'unknown'\n\nif __name__ == '__main__':\n    results = [{'port': p, 'state': scan(p)} for p in range(9000, 9006)]\n    out = Path(__file__).parent / 'reports'\n    out.mkdir(exist_ok=True)\n    (out / 'p08-python.json').write_text(json.dumps(results, indent=2))\n    print(json.dumps(results, indent=2))\n"
+      ],
+      [
+        "فهم حالات المنافذ بالتفصيل",
+        "open يعني استجابة خدمة، وclosed يعني عدم وجود مستمع عادة، وfiltered يعني عدم حسم الحالة بسبب التصفية."
+      ],
+      [
+        "تطبيق للتحقق من الفهم",
+        "قارن نتيجة فحص الخدمة المحلية قبل تشغيلها وبعده؛ راجع عنوان الربط إذا لم تظهر.\nدوّن النتيجة المتوقعة والنتيجة الفعلية. إذا اختلفتا فراجع إعدادات المختبر قبل الاستنتاج."
       ]
     ],
     "quiz": [
@@ -985,6 +1049,14 @@ export const professional=[
         "تحليل مسارات HTTP",
         "يشغّل بعد خادم P09 على المنفذ 9006 ويستخدم دالة collect من P07.\nFile: lab-examples/p09_analyze.py",
         "import json\nfrom pathlib import Path\nimport requests\nfrom p07_recon import collect\n\nif __name__ == '__main__':\n    with requests.Session() as session:\n        session.trust_env = False\n        results = [collect(session, 9006, path) for path in ['/', '/health', '/api/version', '/missing']]\n    out = Path(__file__).parent / 'reports'\n    out.mkdir(exist_ok=True)\n    (out / 'p09-services.json').write_text(json.dumps(results, indent=2))\n    print(json.dumps(results, indent=2))\n"
+      ],
+      [
+        "فهم البروتوكول بالتفصيل",
+        "رمز HTTP يصف نتيجة الطلب، والترويسات تصف خصائص الاستجابة؛ لا تثبت إصدار الخدمة وحدها."
+      ],
+      [
+        "تطبيق للتحقق من الفهم",
+        "قارن استجابة مسار معروف ومسار غير موجود في المختبر؛ سجل الحالة دون افتراض وجود ثغرة.\nدوّن النتيجة المتوقعة والنتيجة الفعلية. إذا اختلفتا فراجع إعدادات المختبر قبل الاستنتاج."
       ]
     ],
     "quiz": [
@@ -1116,6 +1188,14 @@ export const professional=[
         "توليد تقرير الثغرات",
         "يقرأ سجل الثغرات ويجمع النتائج حسب الشدة والحالة.\nFile: lab-examples/p10_report.py",
         "import json\nfrom collections import Counter\nfrom pathlib import Path\n\nBASE = Path(__file__).parent\n\ndef summarize(findings):\n    return {'total_findings': len(findings), 'severity': dict(Counter(f['severity'] for f in findings)), 'status': dict(Counter(f['status'] for f in findings)), 'findings': findings}\n\nif __name__ == '__main__':\n    report = summarize(json.loads((BASE / 'p10_findings.json').read_text()))\n    out = BASE / 'reports'\n    out.mkdir(exist_ok=True)\n    (out / 'p10-summary.json').write_text(json.dumps(report, indent=2))\n    print(json.dumps(report, indent=2))\n"
+      ],
+      [
+        "فهم أولوية الإصلاح بالتفصيل",
+        "الأثر والاحتمال والتعرض للاتصال تحدد الأولوية مع شدة الثغرة."
+      ],
+      [
+        "تطبيق للتحقق من الفهم",
+        "رتب ثلاث ملاحظات افتراضية بحسب أثرها على بيانات العملاء؛ وثق سبب الترتيب وأعد تقييمه بعد الإصلاح.\nدوّن النتيجة المتوقعة والنتيجة الفعلية. إذا اختلفتا فراجع إعدادات المختبر قبل الاستنتاج."
       ]
     ],
     "quiz": [
@@ -1192,6 +1272,14 @@ export const professional=[
       [
         "النتيجة والواجب",
         "VERIFIED ثم FINDING. غيّر authorized إلى False وتحقق من INCONCLUSIVE."
+      ],
+      [
+        "فهم اختبار الضوابط بالتفصيل",
+        "حدد النتيجة المتوقعة قبل الاختبار حتى لا تفسر كل استجابة باعتبارها نجاحا."
+      ],
+      [
+        "تطبيق للتحقق من الفهم",
+        "قارن وصول مستخدم مصرح وغير مصرح إلى مورد المختبر؛ سجل المتوقع والفعلي وحالة الاختبار.\nدوّن النتيجة المتوقعة والنتيجة الفعلية. إذا اختلفتا فراجع إعدادات المختبر قبل الاستنتاج."
       ]
     ],
     "quiz": [
@@ -1321,6 +1409,14 @@ export const professional=[
       [
         "النتيجة والواجب",
         "Correct: True و Wrong: False. قارن الملح عند إنشاء سجلين للكلمة نفسها."
+      ],
+      [
+        "فهم تخزين كلمات المرور بالتفصيل",
+        "الملح العشوائي يمنع تطابق التجزئات لكلمتين متساويتين، ودالة الاشتقاق تزيد تكلفة التخمين."
+      ],
+      [
+        "تطبيق للتحقق من الفهم",
+        "قارن قيمتين مشتقتين لكلمة تجريبية واحدة بملحين مختلفين؛ تحقق من نجاح التحقق بالكلمة الصحيحة وفشل الخاطئة.\nدوّن النتيجة المتوقعة والنتيجة الفعلية. إذا اختلفتا فراجع إعدادات المختبر قبل الاستنتاج."
       ]
     ],
     "quiz": [
@@ -1499,6 +1595,14 @@ export const professional=[
       [
         "النتيجة والواجب",
         "المستخدم 1 مسموح والمستخدم 2 مرفوض. جرّب مديراً من مؤسسة مختلفة."
+      ],
+      [
+        "فهم التفويض بالتفصيل",
+        "فحص الدور وحده لا يكفي عندما يملك مستخدمان الدور نفسه وموارد مختلفة."
+      ],
+      [
+        "تطبيق للتحقق من الفهم",
+        "اختبر موردين لحسابين تجريبيين؛ يجب ألا يقرأ أحدهما مورد الآخر دون إذن.\nدوّن النتيجة المتوقعة والنتيجة الفعلية. إذا اختلفتا فراجع إعدادات المختبر قبل الاستنتاج."
       ]
     ],
     "quiz": [
@@ -1632,6 +1736,14 @@ export const professional=[
       [
         "النتيجة والواجب",
         "total=2 و open=1 و verified=1. أضف نتيجة مفتوحة وتحقق من العد."
+      ],
+      [
+        "فهم التقرير بالتفصيل",
+        "الدليل يثبت الملاحظة، والأثر يشرح أهميتها، والإصلاح يحدد التغيير المطلوب."
+      ],
+      [
+        "تطبيق للتحقق من الفهم",
+        "اكتب نتيجة واحدة من المختبر ثم أعد اختبارها بعد الإصلاح؛ سجل الحالة الأصلية والجديدة دون حذف الفشل السابق.\nدوّن النتيجة المتوقعة والنتيجة الفعلية. إذا اختلفتا فراجع إعدادات المختبر قبل الاستنتاج."
       ]
     ],
     "quiz": [
@@ -1765,6 +1877,14 @@ export const professional=[
       [
         "النتيجة والواجب",
         "النتيجة المتوقعة: guest: PASS, owner: NOT_TESTED\nالواجب: أضف حالة وصول غير مصرح به وتحقق من ظهور FAIL عند اختلاف النتيجة.\nهذا نموذج محلي مستقل وليس اختبارا لنظام إنتاجي."
+      ],
+      [
+        "فهم مشروع الاختبار بالتفصيل",
+        "الاختبار المنضبط سلسلة من نطاق وجرد وتحقق وإصلاح وإعادة اختبار."
+      ],
+      [
+        "تطبيق للتحقق من الفهم",
+        "أنشئ سجل قبول لكل مرحلة؛ إذا لم تتوفر أدلة كافية فصنف النتيجة غير محسومة.\nدوّن النتيجة المتوقعة والنتيجة الفعلية. إذا اختلفتا فراجع إعدادات المختبر قبل الاستنتاج."
       ]
     ],
     "quiz": [
@@ -1897,6 +2017,14 @@ export const professional=[
       [
         "النتيجة والواجب",
         "النتيجة المتوقعة: (200, 50000)\nالواجب: جرب كمية صفر وحقل سعر إضافي ثم سجل النتائج.\nهذا نموذج محلي مستقل وليس اختبارا لنظام إنتاجي."
+      ],
+      [
+        "فهم عقد API بالتفصيل",
+        "الطريقة والمسار والمدخلات ونوع الاستجابة والصلاحيات أجزاء من العقد."
+      ],
+      [
+        "تطبيق للتحقق من الفهم",
+        "قارن طلبا صحيحا وآخر ناقص الحقول في المختبر؛ تحقق من رمز الحالة وبنية الخطأ وعدم كشف أسرار.\nدوّن النتيجة المتوقعة والنتيجة الفعلية. إذا اختلفتا فراجع إعدادات المختبر قبل الاستنتاج."
       ]
     ],
     "quiz": [
@@ -2025,6 +2153,14 @@ export const professional=[
       [
         "النتيجة والواجب",
         "النتيجة المتوقعة: status: 200, nosniff: True, no_store: True\nالواجب: احذف ترويسة ثم قارن التقرير. لا تستخدم بيانات جلسات حقيقية.\nهذا نموذج محلي مستقل وليس اختبارا لنظام إنتاجي."
+      ],
+      [
+        "فهم الوسيط بالتفصيل",
+        "الوسيط نقطة عبور يمكنها قياس زمن الطلب دون حفظ بيانات الاعتماد؛ ليس بديلا عن TLS."
+      ],
+      [
+        "تطبيق للتحقق من الفهم",
+        "راجع سجلات الوسيط المحلي وقارن طلبا ناجحا وآخر لخدمة متوقفة؛ تحقق من غياب الرموز السرية.\nدوّن النتيجة المتوقعة والنتيجة الفعلية. إذا اختلفتا فراجع إعدادات المختبر قبل الاستنتاج."
       ]
     ],
     "quiz": [
@@ -2153,6 +2289,14 @@ export const professional=[
       [
         "النتيجة والواجب",
         "النتيجة المتوقعة: [(\"O'Brien\",)]\nالواجب: ابحث عن اسم موجود وآخر غير موجود وتحقق من معالجة الفاصلة العليا.\nهذا نموذج محلي مستقل وليس اختبارا لنظام إنتاجي."
+      ],
+      [
+        "فهم الاستعلام المعلّم بالتفصيل",
+        "القيمة تمر كبيانات مستقلة عن بنية SQL؛ أسماء الأعمدة الديناميكية تحتاج قائمة مسموحة."
+      ],
+      [
+        "تطبيق للتحقق من الفهم",
+        "اختبر اسما عاديا واسما يحتوي علامة اقتباس في قاعدة تجريبية؛ يجب التعامل مع كليهما كقيم نصية.\nدوّن النتيجة المتوقعة والنتيجة الفعلية. إذا اختلفتا فراجع إعدادات المختبر قبل الاستنتاج."
       ]
     ],
     "quiz": [
@@ -2330,6 +2474,14 @@ export const professional=[
       [
         "النتيجة والواجب",
         "<p>&lt;b&gt;Training&lt;/b&gt;</p>\nجرب نصاً عادياً وعلامات HTML وتحقق من الترميز."
+      ],
+      [
+        "فهم ترميز المخرجات بالتفصيل",
+        "النص الذي يعرضه المتصفح يختلف عن تعليمات HTML؛ استخدم واجهات عرض نصية وترميزا مناسبا للسياق."
+      ],
+      [
+        "تطبيق للتحقق من الفهم",
+        "أدخل نصا تجريبيا يحتوي أقواسا زاوية؛ تحقق من ظهوره كنص لا كعنصر HTML، واختبر في المتصفح.\nدوّن النتيجة المتوقعة والنتيجة الفعلية. إذا اختلفتا فراجع إعدادات المختبر قبل الاستنتاج."
       ]
     ],
     "quiz": [
@@ -2462,6 +2614,14 @@ export const professional=[
       [
         "النتيجة والواجب",
         "True ثم False\nاختبر انتهاء الخمول وإلغاء الجلسة ومصدر طلب مختلف."
+      ],
+      [
+        "فهم الجلسة بالتفصيل",
+        "Cookie تحمل معرف الجلسة، ورمز CSRF يحمي الطلبات المغيرة للحالة؛ لكل منهما وظيفة مختلفة."
+      ],
+      [
+        "تطبيق للتحقق من الفهم",
+        "قارن طلبا صحيحا وآخر بلا رمز CSRF في المختبر؛ تحقق من الرفض ومن انتهاء الجلسة.\nدوّن النتيجة المتوقعة والنتيجة الفعلية. إذا اختلفتا فراجع إعدادات المختبر قبل الاستنتاج."
       ]
     ],
     "quiz": [
@@ -2594,6 +2754,14 @@ export const professional=[
       [
         "النتيجة والواجب",
         "True ثم False\nاختبر مستخدماً آخر داخل المؤسسة ومديراً دون MFA."
+      ],
+      [
+        "فهم ملكية المورد بالتفصيل",
+        "معرف الحجز ليس سرا ولا إذنا؛ قرار الوصول يجب أن يستند إلى الهوية والملكية."
+      ],
+      [
+        "تطبيق للتحقق من الفهم",
+        "اختبر حجزك التجريبي وحجز حساب آخر؛ تحقق من عدم كشف بيانات المورد المرفوض.\nدوّن النتيجة المتوقعة والنتيجة الفعلية. إذا اختلفتا فراجع إعدادات المختبر قبل الاستنتاج."
       ]
     ],
     "quiz": [
@@ -2726,6 +2894,14 @@ export const professional=[
       [
         "النتيجة والواجب",
         "بصمة SHA-256 من 64 خانة\nاختبر امتداداً مرفوضاً وملفاً كبيراً ومحرفاً غير مسموح."
+      ],
+      [
+        "فهم رفع الملفات بالتفصيل",
+        "الامتداد وحده غير كاف؛ تحقق من المحتوى والحجم والتخزين الخاص."
+      ],
+      [
+        "تطبيق للتحقق من الفهم",
+        "جرب ملفا نصيا سليما وملفا يتجاوز الحد في المختبر؛ تحقق من رفض الثاني وعدم نشر الملفات مباشرة.\nدوّن النتيجة المتوقعة والنتيجة الفعلية. إذا اختلفتا فراجع إعدادات المختبر قبل الاستنتاج."
       ]
     ],
     "quiz": [
@@ -2871,6 +3047,14 @@ export const professional=[
       [
         "الواجب العملي والتحقق",
         "أنشئ ملف help.txt داخل مجلد مؤقت، ثم اختبر معرفاً معروفاً وآخر مجهولاً. تحقق من رفض المزود غير المعتمد."
+      ],
+      [
+        "فهم حدود الملفات والاتصال بالتفصيل",
+        "معرف ثابت للملف يقلل التعامل مع المسارات الحرة؛ الوجهات الصادرة تحتاج سياسة مستقلة."
+      ],
+      [
+        "تطبيق للتحقق من الفهم",
+        "اختبر معرف مستند معروف وآخر غير معروف؛ تحقق من الرفض دون قراءة ملفات خارج مجلد المختبر.\nدوّن النتيجة المتوقعة والنتيجة الفعلية. إذا اختلفتا فراجع إعدادات المختبر قبل الاستنتاج."
       ]
     ],
     "quiz": [
@@ -3037,6 +3221,14 @@ export const professional=[
       [
         "الواجب العملي والتحقق",
         "شغل health ثم report ثم مهمة مجهولة. قارن النتائج وتحقق من رفض المهمة غير المعتمدة."
+      ],
+      [
+        "فهم تشغيل العمليات بالتفصيل",
+        "ربط المهمة بوظيفة ثابتة يقلل خطر تفسير مدخلات المستخدم كأوامر؛ المهلة ليست عزلا كاملا."
+      ],
+      [
+        "تطبيق للتحقق من الفهم",
+        "اختبر مهمة مسموحة ومعرفا غير معروف؛ تحقق من رفض الثاني وعدم تشغيل عملية جديدة.\nدوّن النتيجة المتوقعة والنتيجة الفعلية. إذا اختلفتا فراجع إعدادات المختبر قبل الاستنتاج."
       ]
     ],
     "quiz": [
@@ -3203,6 +3395,14 @@ export const professional=[
       [
         "الواجب العملي والتحقق",
         "أنشئ حجزاً بكمية 2 وتحقق من 50000 سنت. جرب القراءة بحساب آخر، والدفع دون MFA ثم الدفع مرتين."
+      ],
+      [
+        "فهم تكامل الضوابط بالتفصيل",
+        "صحة السعر والملكية وحالة الدفع قواعد منفصلة يجب أن تتكامل في المعاملة."
+      ],
+      [
+        "تطبيق للتحقق من الفهم",
+        "اختبر حجزا صحيحا ثم تكرار طلب الدفع التجريبي؛ تحقق من عدم تسجيل دفعتين لنفس العملية.\nدوّن النتيجة المتوقعة والنتيجة الفعلية. إذا اختلفتا فراجع إعدادات المختبر قبل الاستنتاج."
       ]
     ],
     "quiz": [
@@ -3414,6 +3614,14 @@ export const professional=[
       [
         "الواجب العملي والتحقق",
         "أضف LOGIN_FAILED وAUDIT_DISABLED وحدثاً مجهولاً. قارن العدادات والتنبيهات، وفسر لماذا يحتاج الحدث المجهول إلى مراجعة."
+      ],
+      [
+        "فهم فرز التنبيهات بالتفصيل",
+        "الحدث سجل، والتنبيه إشارة تستحق المراجعة، والحادث نتيجة تحقيق مدعومة بالأدلة."
+      ],
+      [
+        "تطبيق للتحقق من الفهم",
+        "صنف أحداث المختبر إلى عادي ومشتبه ومؤكد بحسب الدليل؛ سجل سبب كل تصنيف.\nدوّن النتيجة المتوقعة والنتيجة الفعلية. إذا اختلفتا فراجع إعدادات المختبر قبل الاستنتاج."
       ]
     ],
     "quiz": [
@@ -3622,6 +3830,14 @@ export const professional=[
         "واجب عملي والتحقق",
         "جرّب سجلاً بتوقيت +03:00 وسجلاً تالفاً، وتحقق من ترتيب الأحداث وأرقام الأسطر المرفوضة. لتشغيل الاختبارات من مجلد المشروع استخدم الأمر التالي.",
         "python -m unittest discover -s lab-examples -p test_v55.py -v"
+      ],
+      [
+        "فهم زمن السجلات بالتفصيل",
+        "توحيد المنطقة الزمنية يساعد على مقارنة المصادر؛ وقت الاستلام قد يختلف عن وقت الحدث."
+      ],
+      [
+        "تطبيق للتحقق من الفهم",
+        "رتب سجلات اصطناعية غير مرتبة زمنيا؛ احتفظ بالوقت الأصلي وسجل أي وقت مفقود.\nدوّن النتيجة المتوقعة والنتيجة الفعلية. إذا اختلفتا فراجع إعدادات المختبر قبل الاستنتاج."
       ]
     ],
     "quiz": [
@@ -3754,6 +3970,14 @@ export const professional=[
         "واجب عملي والتحقق",
         "أنشئ خمسة إخفاقات متتالية ثم نجاحاً، وقارن النتيجة بمحاولات موزعة بين مستخدمين. لتشغيل الاختبارات من مجلد المشروع استخدم الأمر التالي.",
         "python -m unittest discover -s lab-examples -p test_v55.py -v"
+      ],
+      [
+        "فهم تجميع SIEM بالتفصيل",
+        "التطبيع يحول حقول المصادر إلى بنية مشتركة، والارتباط يبحث عن نمط محدد."
+      ],
+      [
+        "تطبيق للتحقق من الفهم",
+        "قارن أحداثا متطابقة من مصدرين بعد التطبيع؛ تحقق من عدم مضاعفة التنبيه بسبب التكرار.\nدوّن النتيجة المتوقعة والنتيجة الفعلية. إذا اختلفتا فراجع إعدادات المختبر قبل الاستنتاج."
       ]
     ],
     "quiz": [
@@ -3886,6 +4110,14 @@ export const professional=[
         "واجب عملي والتحقق",
         "اختبر أربع عينات تمثل الحالات الأربع؛ توقع Precision وRecall بقيمة 0.5 لكل منهما. لتشغيل الاختبارات من مجلد المشروع استخدم الأمر التالي.",
         "python -m unittest discover -s lab-examples -p test_v55.py -v"
+      ],
+      [
+        "فهم جودة الاكتشاف بالتفصيل",
+        "الحساسية العالية قد تزيد الإنذارات الكاذبة؛ قس النتائج على بيانات سليمة ومشبوهة."
+      ],
+      [
+        "تطبيق للتحقق من الفهم",
+        "احسب عدد التنبيهات الصحيحة والخاطئة على عينة مصنفة؛ عدل القاعدة ثم أعد القياس.\nدوّن النتيجة المتوقعة والنتيجة الفعلية. إذا اختلفتا فراجع إعدادات المختبر قبل الاستنتاج."
       ]
     ],
     "quiz": [
@@ -4018,6 +4250,14 @@ export const professional=[
         "واجب عملي والتحقق",
         "استخدم 192.0.2.1 ومؤشراً منتهي الصلاحية ثم مؤشراً صالحاً؛ قارن النتائج. لتشغيل الاختبارات من مجلد المشروع استخدم الأمر التالي.",
         "python -m unittest discover -s lab-examples -p test_v55.py -v"
+      ],
+      [
+        "فهم مؤشرات التهديد بالتفصيل",
+        "المؤشر له مصدر وتاريخ وثقة وسياق؛ قد يتغير مالك عنوان الشبكة بمرور الوقت."
+      ],
+      [
+        "تطبيق للتحقق من الفهم",
+        "راجع مؤشرا اصطناعيا قديما وآخر حديثا؛ لا تحظر جهازا اعتمادا على التطابق وحده.\nدوّن النتيجة المتوقعة والنتيجة الفعلية. إذا اختلفتا فراجع إعدادات المختبر قبل الاستنتاج."
       ]
     ],
     "quiz": [
@@ -4151,6 +4391,14 @@ export const professional=[
         "التطبيق والتحقق",
         "غيّر approved إلى True ثم احذف الحقل وقارن النتائج. نفّذ المثال من المجلد نفسه.",
         "from p31_lab import hunt\nprint(hunt([dict(event=\"ROLE_CHANGE\", approved=False, user=\"demo\")]))"
+      ],
+      [
+        "فهم فرضية البحث بالتفصيل",
+        "الفرضية تحدد السلوك المتوقع والدليل الذي قد ينفيه؛ البحث ليس تأكيدا مسبقا للشك."
+      ],
+      [
+        "تطبيق للتحقق من الفهم",
+        "ابحث في سجلات المختبر عن نشاط إداري غير معتاد ثم راجع الأحداث الطبيعية التي تفسره.\nدوّن النتيجة المتوقعة والنتيجة الفعلية. إذا اختلفتا فراجع إعدادات المختبر قبل الاستنتاج."
       ]
     ],
     "quiz": [
@@ -4294,6 +4542,14 @@ export const professional=[
         "التطبيق والتحقق",
         "توقع True ثم False. استخدم ملفاً تدريبياً فقط وسجل البصمتين. نفّذ المثال من المجلد نفسه.",
         "from p32_lab import fingerprint, verify\nfrom pathlib import Path\np = Path(\"training-evidence.txt\")\np.write_text(\"demo\")\nh = fingerprint(p)\nprint(verify(p,h))\np.write_text(\"changed\")\nprint(verify(p,h))"
+      ],
+      [
+        "فهم سلامة الأدلة بالتفصيل",
+        "التجزئة تكشف اختلاف المحتوى، وسلسلة الحيازة توثق من تعامل مع الدليل ومتى."
+      ],
+      [
+        "تطبيق للتحقق من الفهم",
+        "احسب بصمة نسخة تجريبية ثم عدل النسخة فقط وقارن البصمتين؛ احتفظ بالأصل دون تغيير.\nدوّن النتيجة المتوقعة والنتيجة الفعلية. إذا اختلفتا فراجع إعدادات المختبر قبل الاستنتاج."
       ]
     ],
     "quiz": [
@@ -4437,6 +4693,14 @@ export const professional=[
         "التطبيق والتحقق",
         "أضف الوجهة إلى القائمة المعتمدة ثم أعد الفحص. اختبر عنواناً غير صالح. نفّذ المثال من المجلد نفسه.",
         "from p33_lab import review\nprint(review([dict(pid=42,destination=\"192.0.2.1\")],set()))"
+      ],
+      [
+        "فهم ربط الأدلة بالتفصيل",
+        "معرف العملية قد يعاد استخدامه؛ اربطه بالوقت والجهاز والسياق قبل الاستنتاج."
+      ],
+      [
+        "تطبيق للتحقق من الفهم",
+        "قارن سجل اتصال وسجل عملية اصطناعيين؛ صنف العلاقة محتملة إذا غاب دليل الربط.\nدوّن النتيجة المتوقعة والنتيجة الفعلية. إذا اختلفتا فراجع إعدادات المختبر قبل الاستنتاج."
       ]
     ],
     "quiz": [
@@ -4580,6 +4844,14 @@ export const professional=[
         "التطبيق والتحقق",
         "توقع investigate ثم contain. اختبر رفض الموافقة ونهاية دورة الحادث. نفّذ المثال من المجلد نفسه.",
         "from p34_lab import advance\nprint(advance(\"investigate\",True,False))\nprint(advance(\"investigate\",True,True))"
+      ],
+      [
+        "فهم احتواء الحادث بالتفصيل",
+        "الاحتواء يحد الضرر، والاستعادة تعيد الخدمة، وحفظ الأدلة يسبق الإجراءات المدمرة عند الإمكان."
+      ],
+      [
+        "تطبيق للتحقق من الفهم",
+        "اكتب خطة لحساب تجريبي مشتبه به تشمل إلغاء الجلسات وحفظ السجل والتحقق بعد الاستعادة.\nدوّن النتيجة المتوقعة والنتيجة الفعلية. إذا اختلفتا فراجع إعدادات المختبر قبل الاستنتاج."
       ]
     ],
     "quiz": [
@@ -4730,6 +5002,14 @@ export const professional=[
         "التطبيق والتحقق",
         "توقع ready=False وقائمة الضوابط الناقصة. أضف الضوابط تدريجيا ثم تحقق من الإغلاق.",
         "from p35_lab import closure_ready\nprint(closure_ready({\"triaged\": True}))"
+      ],
+      [
+        "فهم مشروع الدفاع بالتفصيل",
+        "النتيجة الجيدة تفرق بين الوقائع والفرضيات والإجراءات والآثار المتبقية."
+      ],
+      [
+        "تطبيق للتحقق من الفهم",
+        "جهز خطا زمنيا لحادث اصطناعي واربط كل إجراء بدليل؛ سجل ما لم تستطع التحقق منه.\nدوّن النتيجة المتوقعة والنتيجة الفعلية. إذا اختلفتا فراجع إعدادات المختبر قبل الاستنتاج."
       ]
     ],
     "quiz": [
@@ -4870,6 +5150,14 @@ export const professional=[
         "التطبيق والتحقق",
         "توقع False ثم True. اختبر WAN وخدمة غير معروفة. راجع سياسة الإدارة قبل أي تعديل حقيقي.",
         "from p36_lab import access\nprint(access(\"guest\", \"winbox\"))\nprint(access(\"management\", \"winbox\"))"
+      ],
+      [
+        "فهم عزل MikroTik بالتفصيل",
+        "SSID ليس حدا أمنيا بذاته؛ فصل الشبكات وسياسة الوصول إلى الإدارة هما الأساس."
+      ],
+      [
+        "تطبيق للتحقق من الفهم",
+        "راجع مخطط شبكة تجريبية وحدد مسار العميل إلى الإنترنت ومسار الإدارة؛ تحقق من منع وصول العملاء للإدارة دون تغيير راوتر الإنتاج.\nدوّن النتيجة المتوقعة والنتيجة الفعلية. إذا اختلفتا فراجع إعدادات المختبر قبل الاستنتاج."
       ]
     ],
     "quiz": [
@@ -5010,6 +5298,14 @@ export const professional=[
         "التطبيق والتحقق",
         "توقع read_only وdrop_all. أضف الضوابط الناقصة وأعد الفحص.",
         "from p37_lab import review\nprint(review({\"non_root\": True, \"privileged\": False}))"
+      ],
+      [
+        "فهم الحاويات بالتفصيل",
+        "الحاوية ليست آلة افتراضية كاملة؛ الصلاحيات والملفات المركبة تحدد أثر اختراقها."
+      ],
+      [
+        "تطبيق للتحقق من الفهم",
+        "راجع إعداد حاوية تجريبية وحدد المستخدم والملفات المركبة والمنافذ؛ قارن إعدادا محدودا بآخر واسع الصلاحيات.\nدوّن النتيجة المتوقعة والنتيجة الفعلية. إذا اختلفتا فراجع إعدادات المختبر قبل الاستنتاج."
       ]
     ],
     "quiz": [
@@ -5150,6 +5446,14 @@ export const professional=[
         "التطبيق والتحقق",
         "توقع False. أضف نتائج الفحوصات المطلوبة ثم جرب نتيجة FAIL.",
         "from p38_lab import release_allowed\nprint(release_allowed({\"tests\": \"PASS\"}))"
+      ],
+      [
+        "فهم بوابة النشر بالتفصيل",
+        "الفحص الآلي يكشف بعض المشكلات ولا يثبت سلامة التطبيق؛ قواعد القبول تحدد متى يتوقف النشر."
+      ],
+      [
+        "تطبيق للتحقق من الفهم",
+        "راجع نتيجة فحص اعتماديات تجريبية وحدد ما يمنع النشر وما يحتاج مراجعة؛ أعد الفحص بعد التحديث.\nدوّن النتيجة المتوقعة والنتيجة الفعلية. إذا اختلفتا فراجع إعدادات المختبر قبل الاستنتاج."
       ]
     ],
     "quiz": [
@@ -5290,6 +5594,14 @@ export const professional=[
         "التطبيق والتحقق",
         "غيّر مستوى المخاطر إلى 70 ثم أعده إلى 10. عطّل MFA وغيّر المؤسسة. فسّر سبب الرفض في كل حالة.",
         "python p39_lab.py"
+      ],
+      [
+        "فهم الثقة الصفرية بالتفصيل",
+        "وجود الجهاز داخل الشبكة لا يكفي؛ القرار يعتمد على الهوية والمورد والسياق والسياسة."
+      ],
+      [
+        "تطبيق للتحقق من الفهم",
+        "قارن طلب موظف مصرح من جهاز موثوق بطلب من جهاز غير مستوف للشروط؛ وثق سبب القرار.\nدوّن النتيجة المتوقعة والنتيجة الفعلية. إذا اختلفتا فراجع إعدادات المختبر قبل الاستنتاج."
       ]
     ],
     "quiz": [
@@ -5430,6 +5742,14 @@ export const professional=[
         "التطبيق والتحقق",
         "شغّل المختبرات السابقة واحفظ نتائجها. أدخل PASS فقط للضوابط التي تحققت منها. جرّب FAIL للاستعادة ثم اكتب تقريراً يوضح الأدلة والحدود.",
         "python p40_lab.py"
+      ],
+      [
+        "فهم المشروع النهائي بالتفصيل",
+        "التقييم الشامل يجمع أدلة مستقلة لكل ضابط ويحدد المخاطر المتبقية."
+      ],
+      [
+        "تطبيق للتحقق من الفهم",
+        "أنشئ مصفوفة قبول للهوية والملكية والسجلات والاستعادة؛ لا تمنح نجاحا لاختبار لم ينفذ.\nدوّن النتيجة المتوقعة والنتيجة الفعلية. إذا اختلفتا فراجع إعدادات المختبر قبل الاستنتاج."
       ]
     ],
     "quiz": [

@@ -1,5 +1,15 @@
-import React,{useState} from 'react';
-import {View,Text,TouchableOpacity} from 'react-native';
+import VisualConcepts from './VisualConcepts';
+import SecurityExtra from './SecurityExtra';
+import LinuxExtra from './LinuxExtra';
+import NetworkExtra from './NetworkExtra';
+import ProVisual from './ProVisual';
+import DefenseVisual from './DefenseVisual';
+import InfraVisual from './InfraVisual';
+import WebVisual from './WebVisual';
+import SecurityVisual from './SecurityVisual';
+import LinuxVisual from './LinuxVisual';
+import React,{useState,useEffect,useRef} from 'react';
+import {View,Text,TouchableOpacity,Animated} from 'react-native';
 import {Ionicons} from '@expo/vector-icons';
 const cases={
 136:["Guest VLAN", "Management VLAN", ["عميل يطلب واجهة الإدارة", "تراجع السياسة منطقة المصدر والوجهة", "ترفض الإدارة وتسمح فقط بالخدمات المحددة"]],
@@ -111,4 +121,35 @@ const cases={
 8:['Browser','TCP 8080',['الخادم يستمع على منفذ 8080','يتصل المتصفح بالمنفذ','يستقبل المتصفح صفحة الخادم']],
 9:['TCP Client','TCP Server',['لم يبدأ الاتصال','SYN: طلب بدء الاتصال','SYN-ACK: استجابة الخادم','ACK: تأكيد العميل','Established: الاتصال جاهز']]
 };
-export default function LessonVisual({id=1}){const [step,S]=useState(0);const [left,right,steps]=cases[id]||cases[1];const reverse=([1,4,7,8].includes(id)&&step===2)||([6,9].includes(id)&&step===2)||(id===6&&step===4);return <View style={{backgroundColor:'#172437',padding:14,borderRadius:12,gap:12}}><Text style={{color:'#fff',textAlign:'right',fontSize:16}}>عرض توضيحي تفاعلي</Text><View style={{flexDirection:'row',alignItems:'center',direction:'ltr'}}>{[[ id>=10?'terminal-outline':'phone-portrait-outline',left],[reverse?'arrow-back':'arrow-forward',`${step+1}/${steps.length}`],['server-outline',right]].map(([icon,label],i)=><View key={i} style={{alignItems:'center',flex:i===1?0.6:1,gap:6}}><Ionicons name={icon} size={30} color={i===1&&step===0?'#64748b':i===2?'#a78bfa':'#19b5c5'}/><Text style={{color:'#e2e8f0',fontSize:11,textAlign:'center',writingDirection:'ltr'}}>{label}</Text></View>)}</View><Text style={{color:'#cbd5e1',textAlign:'right',lineHeight:24}}>{steps[step]}</Text><TouchableOpacity accessibilityRole="button" onPress={()=>S((step+1)%steps.length)} style={{backgroundColor:'#19b5c5',padding:12,borderRadius:8}}><Text style={{color:'#071820',textAlign:'center'}}>{step===steps.length-1?'إعادة العرض':'الخطوة التالية'}</Text></TouchableOpacity></View>}
+function GenericVisual({id=1}){
+ const [step,S]=useState(0); const motion=useRef(new Animated.Value(0)).current;
+ const [left,right,steps]=cases[id]||cases[1];
+ const reverse=([1,4,7,8,6,9].includes(id)&&step===2)||(id===6&&step===4);
+ useEffect(()=>{motion.setValue(0);if(step>0){const a=Animated.timing(motion,{toValue:1,duration:650,useNativeDriver:false});a.start();return ()=>a.stop();}},[step,motion]);
+ const icons=id<=9?['phone-portrait-outline',id===7?'globe-outline':id===4||id===5?'wifi-outline':'server-outline']:id<=18?['terminal-outline','document-text-outline']:id>=51&&id<=60||id>=126&&id<=140?['document-text-outline','search-outline']:['laptop-outline','shield-checkmark-outline'];
+ return <View style={{backgroundColor:'#172437',padding:14,borderRadius:12,gap:12}}>
+ <Text style={{color:'#fff',textAlign:'right',fontSize:17,fontWeight:'600'}}>كيف تعمل التقنية؟</Text>
+ <View style={{flexDirection:'row',direction:'ltr',alignItems:'center'}}>
+ {[left,right].map((label,i)=><React.Fragment key={i}>{i===1&&<View style={{flex:0.8,height:56,justifyContent:'center'}}><View style={{height:2,backgroundColor:'#64748b'}}/><Animated.View style={{position:'absolute',left:motion.interpolate({inputRange:[0,1],outputRange:reverse?['80%','0%']:['0%','80%']}),opacity:step?1:0}}><Ionicons name={reverse?'arrow-back-circle':'arrow-forward-circle'} size={24} color='#5eead4'/></Animated.View></View>}<View style={{flex:1,alignItems:'center',gap:6}}><Ionicons name={icons[i]} size={46} color={i?'#a78bfa':'#38bdf8'}/><Text style={{color:'#e2e8f0',fontSize:12,textAlign:'center',writingDirection:'ltr'}}>{label}</Text></View></React.Fragment>)}
+ </View><Text style={{color:'#5eead4',textAlign:'right'}}>المرحلة {step+1} من {steps.length}</Text>
+ {steps.map((label,i)=><TouchableOpacity key={i} accessibilityRole="button" onPress={()=>S(i)} style={{padding:10,borderRadius:8,backgroundColor:i===step?'#164e63':'#0e1623'}}><Text style={{color:i===step?'#fff':'#cbd5e1',textAlign:'right',lineHeight:24}}>{i+1}. {label}</Text></TouchableOpacity>)}
+ <TouchableOpacity accessibilityRole="button" onPress={()=>S((step+1)%steps.length)} style={{backgroundColor:'#19b5c5',padding:12,borderRadius:8}}><Text style={{color:'#071820',textAlign:'center'}}>{step===steps.length-1?'إعادة العرض':'الخطوة التالية'}</Text></TouchableOpacity><Text style={{color:'#94a3b8',textAlign:'right',fontSize:12}}>نموذج تعليمي مبسط، لا ينفذ اتصالاً حقيقياً.</Text></View>;
+}
+
+const networkModels={
+1:{title:'رحلة طلب صفحة ويب',nodes:['Phone','Router','Internet','Server'],events:[[0,1,'طلب محلي'],[1,2,'توجيه الطلب'],[2,3,'HTTP request'],[3,2,'HTTP response'],[2,1,'عودة البيانات'],[1,0,'عرض الصفحة']]},
+2:{title:'اختيار مسار الحزمة /24',nodes:['192.168.1.20','192.168.1.30','192.168.1.1','203.0.113.8'],events:[[0,1,'وجهة محلية: نفس الشبكة'],[0,2,'وجهة خارجية: البوابة'],[2,3,'توجيه نحو الوجهة الخارجية']]},
+3:{title:'عنوان MAC على الوصلة المحلية',nodes:['Phone','Wi-Fi AP','Router'],events:[[0,1,'إطار لاسلكي من واجهة الهاتف'],[1,2,'تمرير البيانات على الشبكة المحلية']]},
+4:{title:'ARP: اكتشاف عنوان الوصلة',nodes:['192.168.1.20','LAN','192.168.1.1'],events:[[0,1,'ARP Request: broadcast'],[1,2,'من يملك 192.168.1.1؟'],[2,0,'ARP Reply: 02:11:22:33:44:55']]},
+5:{title:'البوابة الافتراضية',nodes:['Phone','Gateway','Remote network'],events:[[0,1,'الوجهة خارج الشبكة المحلية'],[1,2,'توجيه الحزمة إلى الشبكة التالية']]},
+6:{title:'DHCP: توزيع إعدادات الشبكة',nodes:['Client','DHCP Server'],events:[[0,1,'Discover'],[1,0,'Offer: 192.168.1.25'],[0,1,'Request: 192.168.1.25'],[1,0,'ACK: lease confirmed']]},
+7:{title:'DNS: البحث عن عنوان الموقع',nodes:['Browser','Resolver','DNS hierarchy'],events:[[0,1,'Query: example.com'],[1,2,'بحث عند غياب التخزين المؤقت'],[2,1,'إجابة DNS'],[1,0,'إرجاع العنوان إلى العميل']]},
+9:{title:'TCP: تأسيس الاتصال',nodes:['Client','Server'],events:[[0,1,'SYN'],[1,0,'SYN-ACK'],[0,1,'ACK'],[0,1,'Data']]}
+};
+const panel={backgroundColor:'#0e1623',borderRadius:12,padding:12,gap:10};
+const label={color:'#e2e8f0',textAlign:'right',lineHeight:24};
+function Action({children,onPress,active=true}){return <TouchableOpacity accessibilityRole="button" onPress={onPress} style={{padding:12,borderRadius:8,backgroundColor:active?'#164e63':'#334155'}}><Text style={{color:'#fff',textAlign:'center'}}>{children}</Text></TouchableOpacity>}
+function NetworkSequence({model}){const [step,S]=useState(0);const event=model.events[step];return <View style={panel}><Text style={[label,{fontWeight:'600'}]}>{model.title}</Text><View style={{gap:8}}>{model.nodes.map((n,i)=><View key={n} style={{flexDirection:'row',alignItems:'center',gap:10,borderWidth:1,borderColor:i===event[0]?'#38bdf8':i===event[1]?'#22c55e':'#334155',padding:10,borderRadius:8}}><Ionicons name={i===0?'phone-portrait-outline':i===model.nodes.length-1?'server-outline':'git-network-outline'} size={28} color={i===event[1]?'#22c55e':'#38bdf8'}/><Text style={{color:'#fff',flex:1,writingDirection:'ltr'}}>{n}</Text><Text style={{color:'#94a3b8'}}>{i===event[0]?'مرسل':i===event[1]?'مستقبل':''}</Text></View>)}</View><Text style={{color:'#5eead4',textAlign:'center',writingDirection:'ltr'}}>{model.nodes[event[0]]} → {model.nodes[event[1]]}</Text><Text style={label}>{event[2]}</Text><Action onPress={()=>S((step+1)%model.events.length)}>{step===model.events.length-1?'إعادة العرض':'المرحلة التالية'} ({step+1}/{model.events.length})</Action></View>}
+function PortLab(){const [port,P]=useState(80);const [running,R]=useState(true);return <View style={panel}><Text style={label}>اختر منفذاً ثم غيّر حالة الخدمة</Text><View style={{flexDirection:'row',gap:8}}>{[22,80,443].map(n=><View key={n} style={{flex:1}}><Action active={n===port} onPress={()=>P(n)}>{n}</Action></View>)}</View><Action onPress={()=>R(!running)}>{running?'إيقاف الخدمة التجريبية':'تشغيل الخدمة التجريبية'}</Action><Text style={{color:running?'#22c55e':'#f87171',textAlign:'center'}}>{running?'Open (محاكاة)':'Closed (محاكاة)'}</Text><Text style={label}>{({22:'SSH',80:'HTTP',443:'HTTPS'})[port]} — رقم المنفذ وحده لا يثبت نوع الخدمة.</Text></View>}
+function TransportLab(){const [tcp,T]=useState(true);const [loss,L]=useState(false);return <View style={panel}><Text style={label}>مقارنة نقل ثلاث حزم</Text><Action onPress={()=>T(!tcp)}>{tcp?'TCP':'UDP'}</Action><Action onPress={()=>L(!loss)}>{loss?'إلغاء فقد الحزمة الثانية':'محاكاة فقد الحزمة الثانية'}</Action><View style={{flexDirection:'row',gap:8}}>{[1,2,3].map(n=><View key={n} style={{flex:1,padding:12,backgroundColor:loss&&n===2&&!tcp?'#7f1d1d':'#065f46',borderRadius:6}}><Text style={{color:'#fff',textAlign:'center'}}>{n}: {loss&&n===2?(tcp?'Retry':'Lost'):'OK'}</Text></View>)}</View><Text style={label}>{loss?(tcp?'TCP يعيد إرسال البيانات المفقودة في هذا النموذج.':'UDP لا يعيد الإرسال تلقائياً؛ قد يعالجه التطبيق.'):'وصلت الحزم الثلاث في النموذج.'}</Text></View>}
+export default function LessonVisual({id=1}){return <View style={{gap:12}}><GenericVisual key={id} id={id}/><VisualConcepts key={`concept-${id}`} id={id}/>{networkModels[id]&&<NetworkSequence key={id} model={networkModels[id]}/>}{id>=1&&id<=9&&<NetworkExtra key={id} id={id}/>}{id===8&&<PortLab/>}{id===9&&<TransportLab/>}{id>=10&&id<=18&&<View key={id} style={{gap:12}}><LinuxVisual id={id}/><LinuxExtra id={id}/></View>}{id>=19&&id<=30&&<View key={id} style={{gap:12}}><SecurityVisual id={id}/><SecurityExtra id={id}/></View>}{id>=31&&id<=40&&<WebVisual key={id} id={id}/>}{id>=41&&id<=50&&<InfraVisual key={id} id={id}/>}{id>=51&&id<=60&&<DefenseVisual key={id} id={id}/>}{id>=101&&id<=140&&<ProVisual key={id} id={id}/>}</View>}

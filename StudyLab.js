@@ -1,3 +1,4 @@
+import CodePanel from './CodePanel';
 import React,{useState} from 'react';
 import {View,Text,TouchableOpacity,StyleSheet,ScrollView} from 'react-native';
 export const modeFor=(id,page)=>({10:[1,'linux'],11:[0,'files'],12:[0,'terminal'],13:[1,'chmod'],15:[2,'process'],17:[2,'bash'],18:[2,'python'],19:[0,'cia'],27:[0,'crypto'],28:[3,'roles']}[id]?.[0]===page?({10:'linux',11:'files',12:'terminal',13:'chmod',15:'process',17:'bash',18:'python',19:'cia',27:'crypto',28:'roles'}[id]):null);
@@ -7,7 +8,7 @@ export default function StudyLab({id,page}){
  const [choice,C]=useState(0),[bits,B]=useState([true,true,false,true,false,false,true,false,false]),[running,R]=useState(false),[role,S]=useState('customer'),[action,A]=useState('own');
  const mode=modeFor(id,page); if(!mode)return null;
  const button=(label,fn)=><TouchableOpacity accessibilityRole="button" key={label} style={s.button} onPress={fn}><Text style={s.label}>{label}</Text></TouchableOpacity>;
- const code=t=><ScrollView horizontal style={{direction:'ltr'}}><Text selectable style={s.code}>{t}</Text></ScrollView>;
+ const code=t=><CodePanel value={t}/>;
  const msg=t=><Text style={s.message}>{t}</Text>;
  const select=(items)=>items.map((x,i)=>button(`${choice===i?'✓ ':''}${x}`,()=>C(i)));
  let title='',body=null;
