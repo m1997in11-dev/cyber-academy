@@ -1,5 +1,5 @@
 import React,{useState} from 'react';
-import {View,Text,TouchableOpacity} from 'react-native';
+import {View,Text,TouchableOpacity,TextInput} from 'react-native';
 import {Ionicons} from '@expo/vector-icons';
 const box={backgroundColor:'#0e1623',padding:12,borderRadius:12,gap:10};
 const text={color:'#e2e8f0',textAlign:'right',lineHeight:24};
@@ -17,4 +17,32 @@ function Btn({children,onPress}){return <TouchableOpacity accessibilityRole="but
 function Sequence({model}){const [i,S]=useState(0);const [title,nodes,notes]=model;return <View style={box}><Text style={text}>{title}</Text>{nodes.map((n,j)=><View key={j} style={{gap:5}}>{j>0&&<Ionicons name="arrow-down" size={18} color={j<=i?'#2dd4bf':'#475569'} style={{alignSelf:'center'}}/>}<View style={{borderWidth:1,borderColor:j===i?'#2dd4bf':'#334155',backgroundColor:j===i?'#164e63':'#172437',padding:10,borderRadius:8}}><Text style={mono}>{n}</Text></View></View>)}<Text style={text}>{notes[i]}</Text><Btn onPress={()=>S((i+1)%nodes.length)}>{i+1}/{nodes.length} — {i===nodes.length-1?'إعادة':'التالي'}</Btn></View>}
 function Permissions(){const [bits,B]=useState([6,0,0]);return <View style={box}><Text style={text}>غيّر صلاحيات الملف وشاهد الرقم الناتج</Text>{['المالك','المجموعة','الآخرون'].map((name,i)=><View key={i} style={{gap:6}}><Text style={text}>{name}</Text><View style={{flexDirection:'row',gap:6,writingDirection:'ltr'}}>{[[4,'r'],[2,'w'],[1,'x']].map(([v,k])=><TouchableOpacity key={k} accessibilityRole="checkbox" accessibilityState={{checked:!!(bits[i]&v)}} onPress={()=>B(old=>old.map((n,j)=>j===i?n^v:n))} style={{flex:1,padding:12,borderRadius:6,backgroundColor:bits[i]&v?'#065f46':'#334155'}}><Text style={{color:'white',textAlign:'center'}}>{k} ({v})</Text></TouchableOpacity>)}</View></View>)}<Text style={mono}>{bits.join('')} = {bits.map(n=>[4,2,1].map((v,j)=>n&v?'rwx'[j]:'-').join('')).join(' ')}</Text><Text style={text}>القراءة 4، الكتابة 2، التنفيذ 1. تجمع القيم لكل فئة. هذه محاكاة لا تغير ملفات الهاتف.</Text></View>}
 function Loop({python}){const [n,N]=useState(0);return <View style={box}><Text style={text}>نفذ الحلقة خطوة بخطوة</Text><Text style={mono}>{python?'for n in [1,2,3]:\n    print(n)':'for n in 1 2 3; do\n  echo "$n"\ndone'}</Text><View style={{flexDirection:'row',gap:8,writingDirection:'ltr'}}>{[1,2,3].map(i=><View key={i} style={{flex:1,padding:10,backgroundColor:i<=n?'#065f46':'#334155',borderRadius:6}}><Text style={{color:'white',textAlign:'center'}}>{i}</Text></View>)}</View><Text style={mono}>{Array.from({length:n},(_,i)=>i+1).join('\n')||'Output: —'}</Text><Btn onPress={()=>N((n+1)%4)}>{n===3?'إعادة':'تنفيذ التكرار التالي'}</Btn></View>}
-export default function LinuxVisual({id}){return <View style={{gap:12}}>{(models[id]||[]).map((m,i)=><Sequence key={id+'-'+i} model={m}/>)}{id===13&&<Permissions/>}{(id===17||id===18)&&<Loop python={id===18}/>}</View>}
+
+function Workspace({id}){
+ const [cmd,C]=useState('');const [history,H]=useState([]);const [cwd,D]=useState('/home/student');const [files,F]=useState({'/home/student':null,'/home/student/log.txt':'INFO start\nERROR demo\nINFO end'});
+ const [index,I]=useState(false);const [installed,J]=useState([]);const [jobs,K]=useState([]);const [pid,Q]=useState(100);const [server,V]=useState(false);const [name,A]=useState('Ali');const [num,N]=useState('3');const [output,O]=useState('');
+ const hints={10:['pwd','echo Hello','help'],11:['mkdir lab','cd lab','touch notes.txt','ls','cd ..'],12:['cat log.txt','grep ERROR log.txt','echo Hello > notes.txt','echo World >> notes.txt','cat notes.txt']};
+ const path=s=>s.startsWith('/')?s:cwd+'/'+s;
+ function run(raw){const s=raw.trim();if(!s)return;let out='';const a=s.split(/\s+/),p=path(a[1]||'');const exists=k=>Object.prototype.hasOwnProperty.call(files,k);
+ if(s==='pwd')out=cwd;
+ else if(s==='help')out='pwd, ls, cd, mkdir, touch, cat, grep, echo';
+ else if(s==='ls')out=Object.keys(files).filter(k=>k.startsWith(cwd+'/')&&!k.slice(cwd.length+1).includes('/')).map(k=>k.slice(cwd.length+1)).join('  ')||'(empty)';
+ else if(a[0]==='cd'){const dest=a[1]==='..'?cwd.split('/').slice(0,-1).join('/')||'/':p;if(dest==='/home'||dest==='/'||(exists(dest)&&files[dest]===null)){D(dest);out=dest;}else out='Directory not found';}
+ else if(['mkdir','touch'].includes(a[0])&&a.length===2){if(exists(p))out='Already exists';else{F({...files,[p]:a[0]==='mkdir'?null:''});out='Created: '+p;}}
+ else if(a[0]==='cat'){out=typeof files[p]==='string'?files[p]:'File not found';}
+ else if(a[0]==='grep'&&a.length===3){const f=files[path(a[2])];out=typeof f==='string'?f.split('\n').filter(x=>x.includes(a[1])).join('\n')||'(no matches)':'File not found';}
+ else if(a[0]==='echo'){const m=s.match(/^echo (.*?)\s*(>>|>)\s*([\w.-]+)$/);if(m){const k=path(m[3]);if(files[k]===null)out='Is a directory';else{F({...files,[k]:(m[2]==='>>'?(files[k]||''):'')+m[1]+'\n'});out='Saved: '+k;}}else out=s.slice(5);}
+ else out='Unsupported command in this offline simulator';
+ H(old=>[...old.slice(-19),'$ '+s+'\n'+out]);C('');}
+ return <View style={box}><Text style={text}>مختبر تفاعلي محلي — لا ينفذ أوامر حقيقية</Text>
+ {id<=12&&<><Text style={mono}>{cwd}</Text>{id!==10&&Object.keys(files).map(k=><Text key={k} style={mono}>{files[k]===null?'DIR  ':'FILE '}{k}</Text>)}<View style={{backgroundColor:'#080e14',padding:10,gap:8}}>{history.map((h,i)=><Text key={i} style={mono}>{h}</Text>)}<TextInput value={cmd} onChangeText={C} onSubmitEditing={()=>run(cmd)} placeholder="Type command" placeholderTextColor="#94a3b8" autoCapitalize="none" autoCorrect={false} style={[mono,{borderWidth:1,borderColor:'#475569',padding:10}]}/><Btn onPress={()=>run(cmd)}>تنفيذ</Btn></View>{hints[id].map(h=><Btn key={h} onPress={()=>C(h)}>{h}</Btn>)}</>}
+ {id===14&&<><Text style={mono}>Index: {index?'updated':'outdated'}\nInstalled: {installed.join(', ')||'none'}</Text><Btn onPress={()=>I(true)}>pkg update</Btn>{['python','nano'].map(p=><Btn key={p} onPress={()=>{if(!index){O('Update index first');return;}J(old=>Array.from(new Set([...old,...(p==='python'?['libpython']:[]),p])));O('Installed '+p);}}>pkg install {p}</Btn>)}<Btn onPress={()=>O(index?'Packages upgraded (simulation)':'Update index first')}>pkg upgrade</Btn></>}
+ {id===15&&<><Btn onPress={()=>{K(old=>[...old,{pid,program:'sleep 60'}]);Q(pid+1);}}>sleep 60 &</Btn><Text style={mono}>PID   COMMAND</Text>{jobs.map(j=><View key={j.pid} style={{gap:5}}><Text style={mono}>{j.pid}   {j.program}</Text><Btn onPress={()=>K(old=>old.filter(x=>x.pid!==j.pid))}>kill {j.pid}</Btn></View>)}</>}
+ {id===16&&<><Text style={mono}>127.0.0.1:8080 — {server?'LISTEN':'CLOSED'}</Text><Btn onPress={()=>{V(!server);O('');}}>{server?'إيقاف الخادم':'تشغيل الخادم المحلي'}</Btn><Btn onPress={()=>O(server?'HTTP 200 OK\nHello lab':'Connection refused')}>curl http://127.0.0.1:8080</Btn></>}
+ {id===17&&<><Text style={mono}>name="{name}"</Text><TextInput value={name} onChangeText={A} style={[mono,{padding:10,borderWidth:1,borderColor:'#475569'}]}/><Btn onPress={()=>O(name?'Hello '+name:'Empty name')}>اختبار الشرط وطباعة المتغير</Btn></>}
+ {id===18&&<><Text style={mono}>{'for n in range('+num+'):\n    print(n)'}</Text><TextInput value={num} onChangeText={N} keyboardType="number-pad" style={[mono,{padding:10,borderWidth:1,borderColor:'#475569'}]}/><Btn onPress={()=>{const n=Number(num);O(/^\d+$/.test(num)&&n<=20?Array.from({length:n},(_,i)=>String(i)).join('\n')||'(no iterations)':'Enter an integer from 0 to 20');}}>تنفيذ الحلقة الافتراضية</Btn></>}
+ {!!output&&<Text style={mono}>{output}</Text>}
+ </View>;
+}
+
+export default function LinuxVisual({id}){return <View style={{gap:12}}>{id!==13&&id>=10&&id<=18&&<Workspace key={id} id={id}/>}{(models[id]||[]).map((m,i)=><Sequence key={id+'-'+i} model={m}/>)}{id===13&&<Permissions/>}{(id===17||id===18)&&<Loop python={id===18}/>}</View>}
