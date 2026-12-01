@@ -2,10 +2,10 @@
   "expo": {
     "name": "Cyber Academy",
     "slug": "cyber-academy",
-    "version": "0.1.80",
+    "version": "0.1.142",
     "android": {
       "package": "com.cyberacademy.learning",
-      "versionCode": 80
+      "versionCode": 142
     },
     "orientation": "portrait",
     "userInterfaceStyle": "dark",
