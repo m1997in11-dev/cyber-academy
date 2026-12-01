@@ -40,4 +40,12 @@ function PacketLayersPractice(){
  return <View style={{padding:12,backgroundColor:'#0e1623',borderRadius:12,gap:10}}><Text style={text}>مختبر تفكيك الحزمة إلى طبقات</Text>{packets.map((x,i)=>btn(x[0],packet===i,()=>{P(i);L(0)}))}{details.map((x,i)=>btn(x[0],layer===i,()=>L(i)))}<View style={{padding:12,backgroundColor:'#080e14',borderRadius:8}}><Text selectable style={mono}>{details[layer][1]}</Text></View><Text style={text}>عناوين MAC تخص الوصلة المحلية في هذا المثال، وعناوين IP تحدد المصدر والوجهة، والمنافذ تخص TCP أو UDP. حزمة SYN لا تحمل طلب HTTPS. البيانات اصطناعية ولا يتم التقاط حركة الهاتف.</Text>{btn('Reset',false,()=>{P(0);L(0)})}</View>;
 }
 
-export default function InfraVisual({id}){return <View style={{gap:12}}>{id===41&&<PacketLayersPractice/>}{id>=41&&id<=50&&<InfraWorkshop key={id} id={id}/>}{(models[id]||[]).map((model,i)=><Scenario key={id+'-'+i} model={model}/>)}</View>}
+
+function ArpDefensePractice(){
+ const [changed,C]=useState(false),[checked,T]=useState(false);
+ const expected='02:00:00:00:00:01',observed=changed?'02:00:00:00:00:09':expected;
+ const btn=(label,press)=><TouchableOpacity accessibilityRole="button" onPress={press} style={{padding:12,backgroundColor:'#164e63',borderRadius:8}}><Text style={text}>{label}</Text></TouchableOpacity>;
+ return <View style={{padding:12,backgroundColor:'#0e1623',borderRadius:12,gap:10}}><Text style={text}>مختبر مراقبة جدول ARP</Text><Text selectable style={mono}>{'Gateway: 192.168.1.1\nVerified MAC: '+expected+'\nObserved MAC: '+observed}</Text>{btn(changed?'استعادة السجل الافتراضي':'محاكاة تغير عنوان MAC',()=>{C(v=>!v);T(false)})}{btn('مقارنة السجل بالمرجع',()=>T(true))}{checked&&<><Text style={mono}>{changed?'ALERT: MAC mismatch':'MATCH: baseline'}</Text><Text style={text}>{changed?'تحقق من هوية الراوتر وسجلات السويتش قبل اتخاذ إجراء. قد يكون التغير مشروعا ولا يثبت هجوما.':'السجل يطابق المرجع في هذه المحاكاة ولا يثبت سلامة الشبكة بالكامل.'}</Text></>}<Text style={text}>ARP يربط IPv4 بعنوان MAC على الوصلة المحلية. يمكن استخدام عزل العملاء وضوابط السويتش مثل Dynamic ARP Inspection عند دعمها وإعدادها الصحيح. لا يغير المختبر جدول ARP الحقيقي.</Text>{btn('إعادة المختبر',()=>{C(false);T(false)})}</View>;
+}
+
+export default function InfraVisual({id}){return <View style={{gap:12}}>{id===41&&<PacketLayersPractice/>}{id===42&&<ArpDefensePractice/>}{id>=41&&id<=50&&<InfraWorkshop key={id} id={id}/>}{(models[id]||[]).map((model,i)=><Scenario key={id+'-'+i} model={model}/>)}</View>}
