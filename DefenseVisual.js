@@ -57,4 +57,13 @@ function MemoryInspectionPractice(){
  return <View style={{padding:12,backgroundColor:'#0e1623',borderRadius:12,gap:10}}><Text style={text}>مختبر قراءة نتائج تحليل الذاكرة</Text>{commands.map((n,i)=><View key={n}>{btn(n,()=>{V(i);S(0)},view===i)}</View>)}<Text selectable style={mono}>{'vol -f sample.raw '+commands[view]}</Text>{rows[view].map((x,i)=><View key={i}>{btn(x[0]+' | '+x[1],()=>S(i),selected===i)}</View>)}<Text style={mono}>{rows[view][selected][2]}</Text><Text style={text}>النتائج اصطناعية وليست مخرجات فعلية. اربط معرف العملية PID بالاتصالات والعملية الأم ومصدر الملف. الاسم الغريب أو الاتصال الخارجي لا يثبت وجود برمجية خبيثة. حفظ الذاكرة يتطلب صلاحيات وأدوات مناسبة وقد يغير حالة النظام.</Text>{btn('Reset',()=>{V(0);S(0)})}</View>;
 }
 
-export default function DefenseVisual({id}){return <View style={{gap:12}}>{id===51&&<EvidenceIntegrityPractice/>}{id===52&&<StorageRecoveryPractice/>}{id===53&&<MemoryInspectionPractice/>}{id>=51&&id<=60&&<DefenseWorkshop key={id} id={id}/>}{(models[id]||[]).map((model,i)=><Scenario key={id+'-'+i} model={model}/>)}</View>}
+
+function StaticMalwarePractice(){
+ const [sample,S]=useState(0),[step,T]=useState(0);
+ const samples=[['report.pdf','PDF','%PDF','No example rule match'],['utility.exe','PE','MZ','Example string rule match'],['service.bin','ELF','7F 45 4C 46','No example rule match']];
+ const a=samples[sample];
+ const btn=(n,press,active=false)=><TouchableOpacity accessibilityRole="button" onPress={press} style={{padding:10,backgroundColor:active?'#164e63':'#172437',borderRadius:8}}><Text style={mono}>{n}</Text></TouchableOpacity>;
+ return <View style={{padding:12,backgroundColor:'#0e1623',borderRadius:12,gap:10}}><Text style={text}>مختبر التحليل الساكن للملفات</Text>{samples.map((x,i)=><View key={x[0]}>{btn(x[0],()=>{S(i);T(0)},sample===i)}</View>)}{btn('فحص نوع الملف',()=>T(1),step===1)}{btn('فحص الترويسة',()=>T(2),step===2)}{btn('مراجعة نتيجة قاعدة YARA افتراضية',()=>T(3),step===3)}{step>0&&<Text selectable style={mono}>{step===1?'File type: '+a[1]:step===2?'Header: '+a[2]:a[3]}</Text>}{step===3&&<Text style={text}>{sample===1?'تطابق قاعدة يستدعي مراجعة إضافية ولا يثبت الإصابة.':'عدم التطابق لا يثبت سلامة الملف.'}</Text>}<Text style={text}>التحليل الساكن يفحص خصائص الملف دون تشغيله. الترويسة وحدها لا تثبت نوع الملف أو سلامته. جميع العينات والنتائج افتراضية ولا توجد ملفات تنفيذية أو محرك YARA حقيقي في المختبر.</Text>{btn('Reset',()=>{S(0);T(0)})}</View>;
+}
+
+export default function DefenseVisual({id}){return <View style={{gap:12}}>{id===51&&<EvidenceIntegrityPractice/>}{id===52&&<StorageRecoveryPractice/>}{id===53&&<MemoryInspectionPractice/>}{id===54&&<StaticMalwarePractice/>}{id>=51&&id<=60&&<DefenseWorkshop key={id} id={id}/>}{(models[id]||[]).map((model,i)=><Scenario key={id+'-'+i} model={model}/>)}</View>}
