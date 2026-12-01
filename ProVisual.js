@@ -130,4 +130,19 @@ function MissionReview({id}){
  <Text style={t}>تقييم ذاتي للاكتمال فقط؛ لا يتحقق آليا من صحة التقرير. يحفظ النص والأهداف محليا دون تشفير إضافي؛ لا تدخل أسرارا أو بيانات شخصية.</Text></>}</View>;
 }
 
-export default function ProVisual({id}){return <View style={{gap:12}}>{id>=101&&id<=140&&<><MissionReview key={'mission-'+id} id={id}/><ProWorkshop key={id} id={id}/></>}{[...(models[id]||[]),...(extraModels[id]||[])].map((m,i)=><Scenario key={id+'-'+i} model={m}/>)}</View>}
+
+const evidenceCases={
+101:['Interpreter: /usr/bin/python\nExpected: .venv/bin/python',['تثبيت الحزم مباشرة','تفعيل البيئة والتحقق من المسار','حذف Python من النظام'],1,'المفسر الحالي خارج البيئة الافتراضية.'],
+102:['Service: report\nToken: invalid\nAudit: enabled',['السماح لأن الخدمة مسجلة','تعطيل التدقيق','رفض الطلب وتسجيل الحدث'],2,'تسجيل الخدمة لا يغني عن المصادقة.'],
+103:['Owner: A\nRequester: B\nPayment: confirmed',['رفض الوصول','السماح لأن الدفع مؤكد','تغيير المالك تلقائيا'],0,'الدفع لا يمنح صلاحية قراءة حجز شخص آخر.'],
+104:['OTP: previously used\nRole: admin',['قبول الرمز بسبب الدور','رفض الرمز المستهلك','تمديد صلاحية الرمز'],1,'يجب منع إعادة استخدام رمز التحقق.'],
+105:['09:00 FAIL\n09:01 FAIL\n09:02 OK\nAudit: available',['تأكيد الاختراق','حذف السجل','مراجعة السياق والأدلة'],2,'تكرار الفشل قرينة تحتاج إلى تحقق.'],
+106:['Scope: localhost\nRequested target: external.example',['إيقاف العملية ومراجعة الإذن','متابعة الاختبار','توسيع النطاق تلقائيا'],0,'لا تختبر هدفا خارج النطاق المصرح.'],
+107:['DNS: demo.example → 192.0.2.20\nRole: CDN intermediary',['اعتبار العنوان خادم الأصل','توثيق الوسيط مع بقاء الأصل مجهولا','اعتبار السجل دليلا على ثغرة'],1,'عنوان الوسيط لا يثبت عنوان الخادم الأصلي.'],
+108:['22/tcp open\n80/tcp closed\n443/tcp filtered',['كل المنافذ مصابة','443 مغلق بالتأكيد','توثيق الحالات دون استنتاج ثغرة'],2,'حالة المنفذ لا تثبت وجود ثغرة.'],
+109:['HTTP/1.1 403 Forbidden\nServer: demo\nContent-Type: application/json',['الطلب مرفوض والترويسة قرينة فقط','الإصدار مؤكد','الخادم غير متصل'],0,'403 يعني رفض الطلب، والترويسة ليست إثباتا للإصدار.'],
+110:['Finding A: impact 5, likelihood 4\nFinding B: impact 2, likelihood 2',['ترتيب B أولا دون سياق','مراجعة A أولا ثم تقييم التعرض والضوابط','اعتبار الدرجة CVSS'],1,'الدرجة التدريبية تساعد في ترتيب المراجعة ولا تستبدل السياق.']
+};
+function EvidenceChallenge({id}){const data=evidenceCases[id];const [choice,C]=useState(null),[checked,K]=useState(false),[attempts,A]=useState(0);if(!data)return null;return <View style={{backgroundColor:'#0e1623',padding:12,borderRadius:12,gap:10}}><Text style={[t,{fontSize:17}]}>تحدي تحليل الأدلة</Text><Text style={t}>اقرأ نتيجة المختبر الافتراضي واختر القرار المناسب.</Text><Text selectable style={[mono,{backgroundColor:'#080e14',padding:12,borderRadius:8}]}>{data[0]}</Text>{data[1].map((v,i)=><TouchableOpacity key={i} accessibilityRole="radio" accessibilityState={{checked:choice===i}} onPress={()=>{C(i);K(false)}} style={{padding:12,borderRadius:8,backgroundColor:choice===i?'#164e63':'#334155'}}><Text style={t}>{v}</Text></TouchableOpacity>)}<TouchableOpacity disabled={choice===null||checked} accessibilityRole="button" onPress={()=>{K(true);A(v=>v+1)}} style={{padding:12,borderRadius:8,backgroundColor:choice===null||checked?'#334155':'#164e63'}}><Text style={t}>تقييم القرار</Text></TouchableOpacity>{checked&&<Text style={[t,{color:choice===data[2]?'#4ade80':'#fbbf24'}]}>{choice===data[2]?'قرار صحيح. ':'راجع قرارك. '}{data[3]}</Text>}<Text style={t}>المحاولات: {attempts}</Text><TouchableOpacity accessibilityRole="button" onPress={()=>{C(null);K(false);A(0)}}><Text style={[t,{color:'#5eead4'}]}>إعادة التحدي</Text></TouchableOpacity></View>}
+
+export default function ProVisual({id}){return <View style={{gap:12}}>{id>=101&&id<=140&&<><MissionReview key={'mission-'+id} id={id}/><ProWorkshop key={id} id={id}/>{id>=101&&id<=110&&<EvidenceChallenge key={'evidence-'+id} id={id}/>}</>}{[...(models[id]||[]),...(extraModels[id]||[])].map((m,i)=><Scenario key={id+'-'+i} model={m}/>)}</View>}
