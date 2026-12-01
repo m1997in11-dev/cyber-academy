@@ -4,7 +4,7 @@ const load=async f=>import('data:text/javascript;base64,'+Buffer.from(fs.readFil
 const ranges=[['SecurityVisual.js',19,30],['WebVisual.js',31,40],['InfraVisual.js',41,50],['DefenseVisual.js',51,60],['ProVisual.js',101,140]];
 for(const [file,start,end] of ranges){const src=fs.readFileSync(file,'utf8');for(let id=start;id<=end;id++)assert(new RegExp('id\\s*===\\s*'+id+'\\b').test(src),file+' missing workshop '+id);assert(src.includes('id>='+start+'&&id<='+end),file+' missing route');}
 const network=fs.readFileSync('NetworkInteractive.js','utf8');for(let id=1;id<=9;id++)assert(new RegExp('id==='+id+'\\b').test(network),'Missing network '+id);
-const linux=fs.readFileSync('LinuxVisual.js','utf8');assert(linux.includes('id<=12&&')&&linux.includes('id===13&&<Permissions/>')&&linux.includes('id>=10&&id<=18'));for(let id=14;id<=18;id++)assert(linux.includes('id==='+id+'&&'));
+const linux=fs.readFileSync('LinuxVisual.js','utf8');assert(linux.includes('id<=12&&')&&linux.includes('id===13&&<><PermissionPractice/><Permissions/></>')&&linux.includes('id>=10&&id<=18'));for(let id=14;id<=18;id++)assert(linux.includes('id==='+id+'&&'));
 const router=fs.readFileSync('LessonVisual.js','utf8');for(const [file,start,end] of ranges){assert(router.includes('id>='+start+'&&id<='+end),file+' missing reader route');}assert(router.includes('<NetworkInteractive')&&router.includes('<LinuxVisual'));
 
 const proSource=fs.readFileSync('ProVisual.js','utf8');
@@ -16,6 +16,18 @@ assert(proSource.includes('AsyncStorage.getItem(key)')&&proSource.includes('Asyn
 assert(linux.includes('<CodeStepper key={id} python={id===18}/>'));
 for(const name of ['GatewayPractice','RiskPractice','HttpPractice','OwnershipPractice','PacketPractice','RouterPractice','SocPractice','IncidentPractice','CiaPractice','FinalPractice']){assert(router.includes('function '+name+'('),name+' missing definition');assert(router.includes('<'+name),name+' missing route');}
 console.log('V142 static checks: 40 evidence IDs, report persistence wiring, Bash/Python and 10 priority simulator routes');
+
+
+const addedRoutes=[
+ ['NetworkInteractive.js',1,['DataJourney','SubnetPractice','SwitchPractice','ArpJourney','SubnetPractice','DhcpJourney','DnsJourney','PortJourney','TransportJourney']],
+ ['SecurityVisual.js',19,['BookingProtectionPractice','RiskTreatmentPractice','AssessmentJourney','OsintEvidencePractice','ScanReadingPractice','FindingReviewPractice','WebLayersPractice','ApiGatePractice','CryptoConceptPractice','IdentityJourney','DefenseLayersPractice','SecurityCapstonePractice']],
+ ['WebVisual.js',31,['HttpMessagePractice','SqlBoundaryPractice','XssContextPractice','CsrfJourneyPractice','ObjectPolicyPractice','UploadSafetyPractice','FileBoundaryPractice','OutboundPolicyPractice','CommandBoundaryPractice','WebCapstonePractice']],
+ ['InfraVisual.js',41,['PacketLayersPractice','ArpDefensePractice','WifiDefensePractice','DhcpDnsDefensePractice','VlanDefensePractice','VpnTunnelPractice','SshDefensePractice','ContainerDefensePractice','CloudPolicyPractice','InfrastructureCapstonePractice']],
+ ['DefenseVisual.js',51,['EvidenceIntegrityPractice','StorageRecoveryPractice','MemoryInspectionPractice','StaticMalwarePractice','LogCorrelationPractice','ThreatIntelPractice','IncidentDecisionPractice','DfirTimelinePractice','ZeroTrustPractice','IntegratedLearningPractice']]
+];
+for(const [file,start,names] of addedRoutes){const src=fs.readFileSync(file,'utf8'),route=src.slice(src.lastIndexOf('export default function'));for(const [i,name] of names.entries()){assert(src.includes('function '+name+'('),file+' missing '+name);assert(route.includes('<'+name),file+' missing export route '+name);assert(route.includes('id==='+ (start+i)),file+' missing lesson '+(start+i));}}
+for(const name of ['FileTreePractice','PermissionPractice','PackagePractice','ProcessPractice','ServerPractice','BashPractice','PythonPractice','CommandBreakdown']){assert(linux.includes('function '+name+'('));assert(linux.slice(linux.lastIndexOf('export default function')).includes('<'+name));}
+console.log('Additional learning components: static definition and export coverage only');
 
 console.log('Static workshop coverage: 100 units (not runtime tests)');
 
