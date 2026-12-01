@@ -132,6 +132,17 @@ function MissionReview({id}){
 
 
 const evidenceCases={
+111:["Expected: 401\nObserved: 200",["إغلاق النتيجة","التحقق من سبب اختلاف الاستجابة","اعتبار الاختبار ناجحا"],1,"الاستجابة غير المتوقعة تستلزم التحقيق."],
+112:["Storage: plaintext\nAttempts: unlimited",["استخدام اشتقاق آمن وملح فريد وحد للمحاولات","إخفاء كلمة المرور في الواجهة","زيادة عدد المحاولات"],0,"حماية التخزين وتقييد المحاولات ضابطان مستقلان."],
+113:["Owner: A\nRequester: B\nUI button: hidden\nServer: 200",["الاكتفاء بإخفاء الزر","اعتماد الواجهة كضابط","التحقق من الملكية على الخادم"],2,"إخفاء الزر لا يفرض الصلاحيات."],
+114:["Fix: deployed\nRetest: failed",["إعادة فتح النتيجة وتوثيق الدليل","إغلاق النتيجة","حذف التقرير"],0,"فشل إعادة الاختبار يعني أن الإصلاح لم يتحقق."],
+115:["Scope: documented\nControls: passed\nAudit: missing",["اعتماد التسليم","استكمال التحقق من سجل التدقيق","تجاهل السجل"],1,"لا يكتمل القبول قبل تحقق جميع الشروط."],
+116:["{\"quantity\": 2.5}",["قبول القيمة","تحويلها تلقائيا","رفض القيمة غير الصحيحة"],2,"المختبر يشترط عددا صحيحا من 1 إلى 5."],
+117:["POST /bookings\nScope: outside authorized lab",["إيقاف الاختبار","إرسال الطلب","تغيير الطريقة إلى GET والمتابعة"],0,"طريقة HTTP لا تغير حدود الإذن."],
+118:["Query: parameterized\nSort: unknown field",["قبول أي حقل","رفض الحقل واستخدام قائمة معتمدة","إلغاء المعلمات"],1,"المعلمات لا تغني عن اعتماد حقول الترتيب."],
+119:["Context: HTML text\nRendering: raw user input",["الاكتفاء بتغيير اللون","اعتبار المدخل موثوقا","استخدام textContent أو ترميز مناسب للسياق"],2,"عرض النص الآمن يمنع تفسيره كوسوم في هذا السياق."],
+120:["Session: valid\nCSRF token: mismatch\nCookie: Secure; HttpOnly",["رفض الطلب","قبول الطلب بسبب خصائص الكوكي","تجاهل الرمز"],0,"خصائص الكوكي لا تعوض فشل التحقق من CSRF."],
+
 101:['Interpreter: /usr/bin/python\nExpected: .venv/bin/python',['تثبيت الحزم مباشرة','تفعيل البيئة والتحقق من المسار','حذف Python من النظام'],1,'المفسر الحالي خارج البيئة الافتراضية.'],
 102:['Service: report\nToken: invalid\nAudit: enabled',['السماح لأن الخدمة مسجلة','تعطيل التدقيق','رفض الطلب وتسجيل الحدث'],2,'تسجيل الخدمة لا يغني عن المصادقة.'],
 103:['Owner: A\nRequester: B\nPayment: confirmed',['رفض الوصول','السماح لأن الدفع مؤكد','تغيير المالك تلقائيا'],0,'الدفع لا يمنح صلاحية قراءة حجز شخص آخر.'],
@@ -145,4 +156,4 @@ const evidenceCases={
 };
 function EvidenceChallenge({id}){const data=evidenceCases[id];const [choice,C]=useState(null),[checked,K]=useState(false),[attempts,A]=useState(0);if(!data)return null;return <View style={{backgroundColor:'#0e1623',padding:12,borderRadius:12,gap:10}}><Text style={[t,{fontSize:17}]}>تحدي تحليل الأدلة</Text><Text style={t}>اقرأ نتيجة المختبر الافتراضي واختر القرار المناسب.</Text><Text selectable style={[mono,{backgroundColor:'#080e14',padding:12,borderRadius:8}]}>{data[0]}</Text>{data[1].map((v,i)=><TouchableOpacity key={i} accessibilityRole="radio" accessibilityState={{checked:choice===i}} onPress={()=>{C(i);K(false)}} style={{padding:12,borderRadius:8,backgroundColor:choice===i?'#164e63':'#334155'}}><Text style={t}>{v}</Text></TouchableOpacity>)}<TouchableOpacity disabled={choice===null||checked} accessibilityRole="button" onPress={()=>{K(true);A(v=>v+1)}} style={{padding:12,borderRadius:8,backgroundColor:choice===null||checked?'#334155':'#164e63'}}><Text style={t}>تقييم القرار</Text></TouchableOpacity>{checked&&<Text style={[t,{color:choice===data[2]?'#4ade80':'#fbbf24'}]}>{choice===data[2]?'قرار صحيح. ':'راجع قرارك. '}{data[3]}</Text>}<Text style={t}>المحاولات: {attempts}</Text><TouchableOpacity accessibilityRole="button" onPress={()=>{C(null);K(false);A(0)}}><Text style={[t,{color:'#5eead4'}]}>إعادة التحدي</Text></TouchableOpacity></View>}
 
-export default function ProVisual({id}){return <View style={{gap:12}}>{id>=101&&id<=140&&<><MissionReview key={'mission-'+id} id={id}/><ProWorkshop key={id} id={id}/>{id>=101&&id<=110&&<EvidenceChallenge key={'evidence-'+id} id={id}/>}</>}{[...(models[id]||[]),...(extraModels[id]||[])].map((m,i)=><Scenario key={id+'-'+i} model={m}/>)}</View>}
+export default function ProVisual({id}){return <View style={{gap:12}}>{id>=101&&id<=140&&<><MissionReview key={'mission-'+id} id={id}/><ProWorkshop key={id} id={id}/>{id>=101&&id<=120&&<EvidenceChallenge key={'evidence-'+id} id={id}/>}</>}{[...(models[id]||[]),...(extraModels[id]||[])].map((m,i)=><Scenario key={id+'-'+i} model={m}/>)}</View>}
