@@ -19,29 +19,32 @@ function Permissions(){const [bits,B]=useState([6,0,0]);return <View style={box}
 function Loop({python}){const [n,N]=useState(0);return <View style={box}><Text style={text}>نفذ الحلقة خطوة بخطوة</Text><Text style={mono}>{python?'for n in [1,2,3]:\n    print(n)':'for n in 1 2 3; do\n  echo "$n"\ndone'}</Text><View style={{flexDirection:'row',gap:8,writingDirection:'ltr'}}>{[1,2,3].map(i=><View key={i} style={{flex:1,padding:10,backgroundColor:i<=n?'#065f46':'#334155',borderRadius:6}}><Text style={{color:'white',textAlign:'center'}}>{i}</Text></View>)}</View><Text style={mono}>{Array.from({length:n},(_,i)=>i+1).join('\n')||'Output: —'}</Text><Btn onPress={()=>N((n+1)%4)}>{n===3?'إعادة':'تنفيذ التكرار التالي'}</Btn></View>}
 
 function Workspace({id}){
- const [cmd,C]=useState('');const [history,H]=useState([]);const [cwd,D]=useState('/home/student');const [files,F]=useState({'/home/student':null,'/home/student/log.txt':'INFO start\nERROR demo\nINFO end'});
+ const [cmd,C]=useState('');const [history,H]=useState([]);const [cwd,D]=useState('/home/student');const [files,F]=useState({'/':null,'/home':null,'/home/student':null,'/home/student/log.txt':'INFO start\nERROR demo\nINFO end'});
  const [index,I]=useState(false);const [installed,J]=useState([]);const [jobs,K]=useState([]);const [pid,Q]=useState(100);const [server,V]=useState(false);const [name,A]=useState('Ali');const [num,N]=useState('3');const [output,O]=useState('');
- const hints={10:['pwd','echo Hello','help'],11:['mkdir lab','cd lab','touch notes.txt','ls','cd ..'],12:['cat log.txt','grep ERROR log.txt','echo Hello > notes.txt','echo World >> notes.txt','cat notes.txt']};
- const path=s=>s.startsWith('/')?s:cwd+'/'+s;
- function run(raw){const s=raw.trim();if(!s)return;let out='';const a=s.split(/\s+/),p=path(a[1]||'');const exists=k=>Object.prototype.hasOwnProperty.call(files,k);
+ const hints={10:['pwd','echo Hello','help'],11:['mkdir lab','cd lab','touch notes.txt','ls','cd ..'],12:['cat log.txt','grep -n ERROR log.txt','echo Hello > notes.txt','echo World >> notes.txt','cat notes.txt']};
+ const initial=()=>({'/':null,'/home':null,'/home/student':null,'/home/student/log.txt':'INFO start\nERROR demo\nINFO end'});
+ const reset=()=>{C('');H([]);D('/home/student');F(initial());I(false);J([]);K([]);Q(100);V(false);A('Ali');N('3');O('');};
+ const path=s=>{const parts=(s.startsWith('/')?s:cwd+'/'+s).split('/'),stack=[];for(const part of parts){if(part==='..')stack.pop();else if(part&&part!=='.')stack.push(part);}return '/'+stack.join('/');};
+ function run(raw){const s=raw.trim();if(!s)return;let out='';const a=s.split(/\s+/),p=path(a[1]||'');const exists=k=>Object.prototype.hasOwnProperty.call(files,k);const parent=k=>k.slice(0,k.lastIndexOf('/'))||'/';const directory=k=>exists(k)&&files[k]===null;const prefix=cwd==='/'?'/':cwd+'/';
+ if(s==='clear'){H([]);C('');return;}
  if(s==='pwd')out=cwd;
- else if(s==='help')out='pwd, ls, cd, mkdir, touch, cat, grep, echo';
- else if(s==='ls')out=Object.keys(files).filter(k=>k.startsWith(cwd+'/')&&!k.slice(cwd.length+1).includes('/')).map(k=>k.slice(cwd.length+1)).join('  ')||'(empty)';
- else if(a[0]==='cd'){const dest=a[1]==='..'?cwd.split('/').slice(0,-1).join('/')||'/':p;if(dest==='/home'||dest==='/'||(exists(dest)&&files[dest]===null)){D(dest);out=dest;}else out='Directory not found';}
- else if(['mkdir','touch'].includes(a[0])&&a.length===2){if(exists(p))out='Already exists';else{F({...files,[p]:a[0]==='mkdir'?null:''});out='Created: '+p;}}
- else if(a[0]==='cat'){out=typeof files[p]==='string'?files[p]:'File not found';}
- else if(a[0]==='grep'&&a.length===3){const f=files[path(a[2])];out=typeof f==='string'?f.split('\n').filter(x=>x.includes(a[1])).join('\n')||'(no matches)':'File not found';}
- else if(a[0]==='echo'){const m=s.match(/^echo (.*?)\s*(>>|>)\s*([\w.-]+)$/);if(m){const k=path(m[3]);if(files[k]===null)out='Is a directory';else{F({...files,[k]:(m[2]==='>>'?(files[k]||''):'')+m[1]+'\n'});out='Saved: '+k;}}else out=s.slice(5);}
+ else if(s==='help')out='pwd, ls, cd, mkdir, touch, cat, grep, echo, clear';
+ else if(s==='ls')out=Object.keys(files).filter(k=>k!==cwd&&k.startsWith(prefix)&&!k.slice(prefix.length).includes('/')).map(k=>k.slice(prefix.length)+(files[k]===null?'/':'')).join('  ')||'(empty)';
+ else if(a[0]==='cd'&&a.length<=2){const dest=a.length===1?'/home/student':p;if(directory(dest)){D(dest);out=dest;}else out='Directory not found';}
+ else if(['mkdir','touch'].includes(a[0])&&a.length===2){if(exists(p))out='Already exists';else if(!directory(parent(p)))out='Parent directory not found';else{F({...files,[p]:a[0]==='mkdir'?null:''});out='Created: '+p;}}
+ else if(a[0]==='cat'&&a.length===2){out=typeof files[p]==='string'?files[p]:'File not found';}
+ else if(a[0]==='grep'){const numbered=a[1]==='-n',args=a.slice(numbered?2:1);const f=files[path(args[1]||'')];out=args.length!==2?'Usage: grep [-n] TEXT FILE':typeof f==='string'?f.split('\n').map((line,i)=>({line,i})).filter(x=>x.line.includes(args[0])).map(x=>(numbered?(x.i+1)+':':'')+x.line).join('\n')||'(no matches)':'File not found';}
+ else if(a[0]==='echo'){const m=s.match(/^echo (.*?)\s*(>>|>)\s*([\w./-]+)$/);if(m){const k=path(m[3]);if(files[k]===null)out='Is a directory';else if(!directory(parent(k)))out='Parent directory not found';else{F({...files,[k]:(m[2]==='>>'?(files[k]||''):'')+m[1]+'\n'});out='Saved: '+k;}}else out=s.slice(5);}
  else out='Unsupported command in this offline simulator';
  H(old=>[...old.slice(-19),'$ '+s+'\n'+out]);C('');}
  return <View style={box}><Text style={text}>مختبر تفاعلي محلي — لا ينفذ أوامر حقيقية</Text>
- {id<=12&&<><Text style={mono}>{cwd}</Text>{id!==10&&Object.keys(files).map(k=><Text key={k} style={mono}>{files[k]===null?'DIR  ':'FILE '}{k}</Text>)}<View style={{backgroundColor:'#080e14',padding:10,gap:8}}>{history.map((h,i)=><Text key={i} style={mono}>{h}</Text>)}<TextInput value={cmd} onChangeText={C} onSubmitEditing={()=>run(cmd)} placeholder="Type command" placeholderTextColor="#94a3b8" autoCapitalize="none" autoCorrect={false} style={[mono,{borderWidth:1,borderColor:'#475569',padding:10}]}/><Btn onPress={()=>run(cmd)}>تنفيذ</Btn></View>{hints[id].map(h=><Btn key={h} onPress={()=>C(h)}>{h}</Btn>)}</>}
+ {id<=12&&<><Text style={mono}>{cwd}</Text>{id!==10&&Object.keys(files).map(k=><Text key={k} style={mono}>{files[k]===null?'DIR  ':'FILE '}{k}</Text>)}<View style={{backgroundColor:'#080e14',padding:10,gap:8}}>{history.map((h,i)=><Text key={i} selectable style={mono}>{h}</Text>)}<TextInput value={cmd} onChangeText={C} onSubmitEditing={()=>run(cmd)} placeholder="Type command" placeholderTextColor="#94a3b8" autoCapitalize="none" autoCorrect={false} style={[mono,{borderWidth:1,borderColor:'#475569',padding:10}]}/><Btn onPress={()=>run(cmd)}>تنفيذ</Btn></View>{hints[id].map(h=><Btn key={h} onPress={()=>C(h)}>{h}</Btn>)}</>}
  {id===14&&<><Text style={mono}>Index: {index?'updated':'outdated'}\nInstalled: {installed.join(', ')||'none'}</Text><Btn onPress={()=>I(true)}>pkg update</Btn>{['python','nano'].map(p=><Btn key={p} onPress={()=>{if(!index){O('Update index first');return;}J(old=>Array.from(new Set([...old,...(p==='python'?['libpython']:[]),p])));O('Installed '+p);}}>pkg install {p}</Btn>)}<Btn onPress={()=>O(index?'Packages upgraded (simulation)':'Update index first')}>pkg upgrade</Btn></>}
  {id===15&&<><Btn onPress={()=>{K(old=>[...old,{pid,program:'sleep 60'}]);Q(pid+1);}}>sleep 60 &</Btn><Text style={mono}>PID   COMMAND</Text>{jobs.map(j=><View key={j.pid} style={{gap:5}}><Text style={mono}>{j.pid}   {j.program}</Text><Btn onPress={()=>K(old=>old.filter(x=>x.pid!==j.pid))}>kill {j.pid}</Btn></View>)}</>}
  {id===16&&<><Text style={mono}>127.0.0.1:8080 — {server?'LISTEN':'CLOSED'}</Text><Btn onPress={()=>{V(!server);O('');}}>{server?'إيقاف الخادم':'تشغيل الخادم المحلي'}</Btn><Btn onPress={()=>O(server?'HTTP 200 OK\nHello lab':'Connection refused')}>curl http://127.0.0.1:8080</Btn></>}
  {id===17&&<><Text style={mono}>name="{name}"</Text><TextInput value={name} onChangeText={A} style={[mono,{padding:10,borderWidth:1,borderColor:'#475569'}]}/><Btn onPress={()=>O(name?'Hello '+name:'Empty name')}>اختبار الشرط وطباعة المتغير</Btn></>}
  {id===18&&<><Text style={mono}>{'for n in range('+num+'):\n    print(n)'}</Text><TextInput value={num} onChangeText={N} keyboardType="number-pad" style={[mono,{padding:10,borderWidth:1,borderColor:'#475569'}]}/><Btn onPress={()=>{const n=Number(num);O(/^\d+$/.test(num)&&n<=20?Array.from({length:n},(_,i)=>String(i)).join('\n')||'(no iterations)':'Enter an integer from 0 to 20');}}>تنفيذ الحلقة الافتراضية</Btn></>}
- {!!output&&<Text style={mono}>{output}</Text>}
+ {!!output&&<Text selectable style={mono}>{output}</Text>}<Btn onPress={reset}>إعادة ضبط المختبر</Btn>
  </View>;
 }
 
