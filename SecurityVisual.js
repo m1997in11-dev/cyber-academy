@@ -35,4 +35,13 @@ function SecurityWorkshop({id}){
  </View>;
 }
 
-export default function SecurityVisual({id}){return <View style={{gap:12}}>{id>=19&&id<=30&&<SecurityWorkshop key={id} id={id}/>}{(models[id]||[]).map((m,i)=><Scenario key={id+'-'+i} model={m}/>)}{id===20&&<Risk/>}</View>}
+
+function BookingProtectionPractice(){
+ const [role,R]=useState(0),[controls,C]=useState([true,true,true]),[scenario,S]=useState(0),[result,Q]=useState(null);
+ const names=['تقييد قراءة سجل الحجز','التحقق من صلاحية تعديل السعر','خادم احتياطي جاهز ومختبر'];
+ const tests=['قراءة سجل الحجز','محاولة تعديل السعر دون إذن','تعطل الخادم الرئيسي'];
+ const run=()=>{const allowed=role===1;Q(scenario===0?(controls[0]&&!allowed?'403 — Access denied':'200 — Record visible'):scenario===1?(controls[1]&&!allowed?'403 — Price unchanged':'Price changed'):controls[2]?'Failover — Service available':'503 — Service unavailable');};
+ return <View style={{backgroundColor:'#0e1623',padding:12,borderRadius:12,gap:10}}><Text style={txt}>مختبر حماية منصة حجوزات افتراضية</Text><Text style={txt}>غيّر الضوابط واختر هوية المستخدم ثم اختبر الأثر على السرية والسلامة والتوافر.</Text><Pick items={['زائر غير مخول','موظف مخول']} value={role} set={v=>{R(v);Q(null)}}/>{names.map((n,i)=><Toggle key={i} label={n} on={controls[i]} press={()=>{C(old=>old.map((v,j)=>i===j?!v:v));Q(null)}}/>)}<Pick items={tests} value={scenario} set={v=>{S(v);Q(null)}}/><TouchableOpacity accessibilityRole="button" onPress={run} style={{backgroundColor:'#164e63',padding:12,borderRadius:8}}><Text style={txt}>اختبار السيناريو</Text></TouchableOpacity>{result!==null&&<View style={{backgroundColor:'#172437',padding:12,borderRadius:8,gap:6}}><Text selectable style={mono}>{result}</Text><Text style={txt}>{['السرية: تحديد من يستطيع قراءة البيانات.','السلامة: منع التعديل غير المصرح به، وليس منع كل تعديل.','التوافر: استمرار الخدمة عند تعطل مكون، وفق افتراض نجاح التحويل.'][scenario]}</Text></View>}<TouchableOpacity accessibilityRole="button" onPress={()=>{R(0);C([true,true,true]);S(0);Q(null)}} style={{padding:10,backgroundColor:'#334155',borderRadius:8}}><Text style={txt}>إعادة المختبر</Text></TouchableOpacity><Text style={txt}>بيانات ونتائج افتراضية؛ لا يتصل المختبر بأي منصة حقيقية ولا يثبت سلامة نظام فعلي.</Text></View>;
+}
+
+export default function SecurityVisual({id}){return <View style={{gap:12}}>{id===19&&<BookingProtectionPractice/>}{id>=19&&id<=30&&<SecurityWorkshop key={id} id={id}/>}{(models[id]||[]).map((m,i)=><Scenario key={id+'-'+i} model={m}/>)}{id===20&&<Risk/>}</View>}
