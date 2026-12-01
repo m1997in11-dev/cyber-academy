@@ -132,6 +132,17 @@ function MissionReview({id}){
 
 
 const evidenceCases={
+121:["Role: customer\nResource tenant: B\nRequester tenant: A",["السماح بالقراءة","رفض الطلب خارج المؤسسة","السماح إذا كان المعرف معروفا"],1,"حدود المؤسسة جزء من التفويض."],
+122:["Content: valid UTF-8\nSize: 8 MB\nLimit: 5 MB",["رفض الملف لتجاوز الحجم","قبول الملف لأن المحتوى صالح","تجاهل الحد"],0,"صلاحية المحتوى لا تلغي حد الحجم."],
+123:["Document: registered\nFinal path: outside allowed root",["السماح لأن المعرف مسجل","تغيير اسم الملف فقط","رفض الوصول"],2,"يجب التحقق من المسار النهائي ضمن الجذر المسموح."],
+124:["Job: approved report\nArguments: validated\nRuntime: 15s\nLimit: 5s",["انتظار غير محدود","إيقاف المهمة عند الحد المحدد","إلغاء التحقق من المعاملات"],1,"حد التنفيذ يحمي الموارد في النموذج."],
+125:["Booking: B-001\nPayment: already confirmed\nRetry: received",["إعادة النتيجة دون خصم مكرر","خصم المبلغ مجددا","تغيير السعر"],0,"معالجة الطلب المتكرر يجب ألا تكرر الخصم."],
+126:["Alert: sensitive asset\nDetected: 09:00 UTC\nResponded: unknown",["حساب مدة الاستجابة بصفر","إغلاق التنبيه","تعيين مسؤول ومراجعة التنبيه دون اختلاق مدة"],2,"لا يمكن حساب المدة دون وقت الاستجابة."],
+127:["Original: 12:00 +03:00\nNormalized: 09:00 UTC",["حذف السجل الأصلي","حفظ الأصل والوقت الموحد","اعتبار الوقتين حادثين"],1,"توحيد الوقت لا يستبدل الدليل الأصلي."],
+128:["API event: 09:00 UTC\nAuth event: 09:02 UTC\nWindow: 5 min",["ربط الحدثين كقرينة ومراجعة السياق","إثبات الاختراق مباشرة","رفض الربط بسبب اختلاف الدقيقة"],0,"التقارب الزمني يساعد في الربط ولا يثبت السببية."],
+129:["Normal A: 1 failure\nNormal B: 4 failures\nSuspicious C: 6 failures",["Threshold: 3","Threshold: 7","Threshold: 5"],2,"في هذه العينات المصنفة فقط، العتبة 5 تحقق كشف الحالة المشبوهة دون إنذار كاذب."],
+130:["IOC: 192.0.2.20\nMatch: yes\nSource confidence: unknown",["تأكيد الإصابة","التحقق من المصدر والسياق","حذف السجلات"],1,"مطابقة المؤشر وحدها لا تثبت وقوع حادث."],
+
 111:["Expected: 401\nObserved: 200",["إغلاق النتيجة","التحقق من سبب اختلاف الاستجابة","اعتبار الاختبار ناجحا"],1,"الاستجابة غير المتوقعة تستلزم التحقيق."],
 112:["Storage: plaintext\nAttempts: unlimited",["استخدام اشتقاق آمن وملح فريد وحد للمحاولات","إخفاء كلمة المرور في الواجهة","زيادة عدد المحاولات"],0,"حماية التخزين وتقييد المحاولات ضابطان مستقلان."],
 113:["Owner: A\nRequester: B\nUI button: hidden\nServer: 200",["الاكتفاء بإخفاء الزر","اعتماد الواجهة كضابط","التحقق من الملكية على الخادم"],2,"إخفاء الزر لا يفرض الصلاحيات."],
@@ -156,4 +167,4 @@ const evidenceCases={
 };
 function EvidenceChallenge({id}){const data=evidenceCases[id];const [choice,C]=useState(null),[checked,K]=useState(false),[attempts,A]=useState(0);if(!data)return null;return <View style={{backgroundColor:'#0e1623',padding:12,borderRadius:12,gap:10}}><Text style={[t,{fontSize:17}]}>تحدي تحليل الأدلة</Text><Text style={t}>اقرأ نتيجة المختبر الافتراضي واختر القرار المناسب.</Text><Text selectable style={[mono,{backgroundColor:'#080e14',padding:12,borderRadius:8}]}>{data[0]}</Text>{data[1].map((v,i)=><TouchableOpacity key={i} accessibilityRole="radio" accessibilityState={{checked:choice===i}} onPress={()=>{C(i);K(false)}} style={{padding:12,borderRadius:8,backgroundColor:choice===i?'#164e63':'#334155'}}><Text style={t}>{v}</Text></TouchableOpacity>)}<TouchableOpacity disabled={choice===null||checked} accessibilityRole="button" onPress={()=>{K(true);A(v=>v+1)}} style={{padding:12,borderRadius:8,backgroundColor:choice===null||checked?'#334155':'#164e63'}}><Text style={t}>تقييم القرار</Text></TouchableOpacity>{checked&&<Text style={[t,{color:choice===data[2]?'#4ade80':'#fbbf24'}]}>{choice===data[2]?'قرار صحيح. ':'راجع قرارك. '}{data[3]}</Text>}<Text style={t}>المحاولات: {attempts}</Text><TouchableOpacity accessibilityRole="button" onPress={()=>{C(null);K(false);A(0)}}><Text style={[t,{color:'#5eead4'}]}>إعادة التحدي</Text></TouchableOpacity></View>}
 
-export default function ProVisual({id}){return <View style={{gap:12}}>{id>=101&&id<=140&&<><MissionReview key={'mission-'+id} id={id}/><ProWorkshop key={id} id={id}/>{id>=101&&id<=120&&<EvidenceChallenge key={'evidence-'+id} id={id}/>}</>}{[...(models[id]||[]),...(extraModels[id]||[])].map((m,i)=><Scenario key={id+'-'+i} model={m}/>)}</View>}
+export default function ProVisual({id}){return <View style={{gap:12}}>{id>=101&&id<=140&&<><MissionReview key={'mission-'+id} id={id}/><ProWorkshop key={id} id={id}/>{id>=101&&id<=130&&<EvidenceChallenge key={'evidence-'+id} id={id}/>}</>}{[...(models[id]||[]),...(extraModels[id]||[])].map((m,i)=><Scenario key={id+'-'+i} model={m}/>)}</View>}
