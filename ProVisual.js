@@ -132,6 +132,17 @@ function MissionReview({id}){
 
 
 const evidenceCases={
+131:["Auth: 4 FAIL / 1 OK\nBaseline: unavailable",["تأكيد الاختراق","جمع السياق ومقارنة خط الأساس","حذف السجل"],1,"الفرضية تحتاج أدلة وسياقا قبل تأكيدها."],
+132:["Reference digest: A\nWorking copy digest: B",["إيقاف التحليل والتحقق من سلامة النسخة","متابعة التحليل","تعديل البصمة المرجعية"],0,"اختلاف البصمة الرمزية يستدعي التحقق من سلامة الدليل."],
+133:["PID: 210\nSocket: 192.0.2.20:443\nCapture time: unknown",["إثبات إصابة العملية","حذف العملية","توثيق الارتباط وحدود الالتقاط"],2,"وجود اتصال لا يثبت نشاطا ضارا."],
+134:["Containment: complete\nBackup: not validated",["استعادة فورية دون تحقق","اختبار النسخة قبل الاستعادة","إغلاق الحادث"],1,"يجب التحقق من النسخة ومراقبة الاستعادة."],
+135:["Telemetry: OK\nDetection: OK\nResponse: undocumented",["توثيق واختبار الاستجابة","اعتماد المسار كاملا","إيقاف السجلات"],0,"نجاح الكشف لا يثبت جاهزية الاستجابة."],
+136:["Source: Hotspot client\nDestination: WinBox\nManagement isolation: disabled",["فتح الإدارة للجميع","زيادة حصة العميل","تقييد الإدارة بشبكة مخولة"],2,"يجب فصل وصول العملاء عن إدارة الراوتر."],
+137:["Container user: root\nDatabase: private\nSecrets: outside image",["اعتبار جميع الضوابط ناجحة","تقليل صلاحيات العملية","نشر قاعدة البيانات للعامة"],1,"خصوصية البيانات لا تعوض الصلاحيات الزائدة."],
+138:["IAM: allowed\nCI: passed\nSignature: unverified",["منع النشر حتى التحقق من التوقيع","النشر مباشرة","تعطيل التحقق"],0,"بوابة النشر تتطلب تحقق جميع شروطها."],
+139:["Identity: verified\nDevice: compliant\nRole: reader\nAction: modify log",["السماح بسبب الهوية","السماح بسبب الجهاز","رفض التعديل لعدم وجود صلاحية"],2,"الهوية والجهاز لا يمنحان صلاحيات غير مصرح بها."],
+140:["Scope: approved\nAuthorization: tested\nLogging: verified\nRestore: untested",["اعتماد المشروع نهائيا","اختبار الاستعادة قبل القبول","حذف شرط الاستعادة"],1,"قبول المشروع التدريبي يتطلب استكمال اختبارات الاستعادة."],
+
 121:["Role: customer\nResource tenant: B\nRequester tenant: A",["السماح بالقراءة","رفض الطلب خارج المؤسسة","السماح إذا كان المعرف معروفا"],1,"حدود المؤسسة جزء من التفويض."],
 122:["Content: valid UTF-8\nSize: 8 MB\nLimit: 5 MB",["رفض الملف لتجاوز الحجم","قبول الملف لأن المحتوى صالح","تجاهل الحد"],0,"صلاحية المحتوى لا تلغي حد الحجم."],
 123:["Document: registered\nFinal path: outside allowed root",["السماح لأن المعرف مسجل","تغيير اسم الملف فقط","رفض الوصول"],2,"يجب التحقق من المسار النهائي ضمن الجذر المسموح."],
@@ -167,4 +178,4 @@ const evidenceCases={
 };
 function EvidenceChallenge({id}){const data=evidenceCases[id];const [choice,C]=useState(null),[checked,K]=useState(false),[attempts,A]=useState(0);if(!data)return null;return <View style={{backgroundColor:'#0e1623',padding:12,borderRadius:12,gap:10}}><Text style={[t,{fontSize:17}]}>تحدي تحليل الأدلة</Text><Text style={t}>اقرأ نتيجة المختبر الافتراضي واختر القرار المناسب.</Text><Text selectable style={[mono,{backgroundColor:'#080e14',padding:12,borderRadius:8}]}>{data[0]}</Text>{data[1].map((v,i)=><TouchableOpacity key={i} accessibilityRole="radio" accessibilityState={{checked:choice===i}} onPress={()=>{C(i);K(false)}} style={{padding:12,borderRadius:8,backgroundColor:choice===i?'#164e63':'#334155'}}><Text style={t}>{v}</Text></TouchableOpacity>)}<TouchableOpacity disabled={choice===null||checked} accessibilityRole="button" onPress={()=>{K(true);A(v=>v+1)}} style={{padding:12,borderRadius:8,backgroundColor:choice===null||checked?'#334155':'#164e63'}}><Text style={t}>تقييم القرار</Text></TouchableOpacity>{checked&&<Text style={[t,{color:choice===data[2]?'#4ade80':'#fbbf24'}]}>{choice===data[2]?'قرار صحيح. ':'راجع قرارك. '}{data[3]}</Text>}<Text style={t}>المحاولات: {attempts}</Text><TouchableOpacity accessibilityRole="button" onPress={()=>{C(null);K(false);A(0)}}><Text style={[t,{color:'#5eead4'}]}>إعادة التحدي</Text></TouchableOpacity></View>}
 
-export default function ProVisual({id}){return <View style={{gap:12}}>{id>=101&&id<=140&&<><MissionReview key={'mission-'+id} id={id}/><ProWorkshop key={id} id={id}/>{id>=101&&id<=130&&<EvidenceChallenge key={'evidence-'+id} id={id}/>}</>}{[...(models[id]||[]),...(extraModels[id]||[])].map((m,i)=><Scenario key={id+'-'+i} model={m}/>)}</View>}
+export default function ProVisual({id}){return <View style={{gap:12}}>{id>=101&&id<=140&&<><MissionReview key={'mission-'+id} id={id}/><ProWorkshop key={id} id={id}/>{id>=101&&id<=140&&<EvidenceChallenge key={'evidence-'+id} id={id}/>}</>}{[...(models[id]||[]),...(extraModels[id]||[])].map((m,i)=><Scenario key={id+'-'+i} model={m}/>)}</View>}
