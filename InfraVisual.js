@@ -30,4 +30,14 @@ function InfraWorkshop({id}){
  </View>;
 }
 
-export default function InfraVisual({id}){return <View style={{gap:12}}>{id>=41&&id<=50&&<InfraWorkshop key={id} id={id}/>}{(models[id]||[]).map((model,i)=><Scenario key={id+'-'+i} model={model}/>)}</View>}
+
+function PacketLayersPractice(){
+ const [packet,P]=useState(0),[layer,L]=useState(0);
+ const packets=[['DNS query','UDP','53001','53','DNS: query example.test'],['HTTPS connection','TCP','53002','443','TCP: SYN; no application payload'],['DNS response','UDP','53','53001','DNS: synthetic response']];
+ const p=packets[packet],reverse=packet===2;
+ const details=[['Ethernet',reverse?'Source: 02:00:00:00:00:02\nDestination: 02:00:00:00:00:01':'Source: 02:00:00:00:00:01\nDestination: 02:00:00:00:00:02'],['IP',reverse?'Source: 192.0.2.20\nDestination: 192.0.2.10':'Source: 192.0.2.10\nDestination: 192.0.2.20'],['Transport',p[1]+'\nSource port: '+p[2]+'\nDestination port: '+p[3]],['Payload',p[4]]];
+ const btn=(n,active,press)=><TouchableOpacity key={n} accessibilityRole="button" onPress={press} style={{padding:10,backgroundColor:active?'#164e63':'#172437',borderRadius:8}}><Text style={mono}>{n}</Text></TouchableOpacity>;
+ return <View style={{padding:12,backgroundColor:'#0e1623',borderRadius:12,gap:10}}><Text style={text}>مختبر تفكيك الحزمة إلى طبقات</Text>{packets.map((x,i)=>btn(x[0],packet===i,()=>{P(i);L(0)}))}{details.map((x,i)=>btn(x[0],layer===i,()=>L(i)))}<View style={{padding:12,backgroundColor:'#080e14',borderRadius:8}}><Text selectable style={mono}>{details[layer][1]}</Text></View><Text style={text}>عناوين MAC تخص الوصلة المحلية في هذا المثال، وعناوين IP تحدد المصدر والوجهة، والمنافذ تخص TCP أو UDP. حزمة SYN لا تحمل طلب HTTPS. البيانات اصطناعية ولا يتم التقاط حركة الهاتف.</Text>{btn('Reset',false,()=>{P(0);L(0)})}</View>;
+}
+
+export default function InfraVisual({id}){return <View style={{gap:12}}>{id===41&&<PacketLayersPractice/>}{id>=41&&id<=50&&<InfraWorkshop key={id} id={id}/>}{(models[id]||[]).map((model,i)=><Scenario key={id+'-'+i} model={model}/>)}</View>}
