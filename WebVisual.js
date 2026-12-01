@@ -29,4 +29,14 @@ function WebWorkshop({id}){
  </View>;
 }
 
-export default function WebVisual({id}){return <View style={{gap:12}}>{id>=31&&id<=40&&<WebWorkshop key={id} id={id}/>}{(models[id]||[]).map((model,i)=><Diagram key={id+'-'+i} model={model}/>)}</View>}
+
+function HttpMessagePractice(){
+ const [method,M]=useState('GET'),[cookie,C]=useState(false),[sent,S]=useState(false);
+ const body=method==='POST'?'{"destination":"Aden"}':'';
+ const request=method+' /api/demo/bookings HTTP/1.1\nHost: demo.example'+(cookie?'\nCookie: session=DEMO':'')+(body?'\nContent-Type: application/json\nContent-Length: '+body.length:'')+'\n\n'+body;
+ const response='HTTP/1.1 '+(!cookie?'401 Unauthorized':method==='POST'?'201 Created':'200 OK')+'\nContent-Type: application/json\n\n'+(!cookie?'{"error":"login required"}':method==='POST'?'{"created":true}':'{"bookings":[]}');
+ const btn=(label,press)=><TouchableOpacity accessibilityRole="button" onPress={press} style={{padding:10,backgroundColor:'#164e63',borderRadius:8}}><Text style={txt}>{label}</Text></TouchableOpacity>;
+ return <View style={{padding:12,backgroundColor:'#0e1623',borderRadius:12,gap:10}}><Text style={txt}>مختبر قراءة رسالة HTTP</Text>{btn('Method: '+method,()=>{M(v=>v==='GET'?'POST':'GET');S(false)})}{btn('Cookie: '+(cookie?'DEMO':'Absent'),()=>{C(v=>!v);S(false)})}<Text style={txt}>السطر الأول يحدد الطريقة والمسار والإصدار. الترويسات تحمل معلومات إضافية، والسطر الفارغ يفصلها عن المحتوى.</Text><View style={{padding:10,backgroundColor:'#080e14',borderRadius:8}}><Text selectable style={mono}>{request}</Text></View>{btn('إرسال الطلب الافتراضي',()=>S(true))}{sent&&<><View style={{padding:10,backgroundColor:'#080e14',borderRadius:8}}><Text selectable style={mono}>{response}</Text></View><Text style={txt}>{!cookie?'يرفض الخادم الطلب لغياب جلسة صالحة في النموذج.':method==='POST'?'أنشأ الخادم موردا افتراضيا.':'أعاد الخادم قائمة افتراضية.'}</Text></>}{btn('إعادة المختبر',()=>{M('GET');C(false);S(false)})}<Text style={txt}>الكوكي مجرد وسيلة لنقل معرف الجلسة؛ الخادم يتحقق منه. DEMO رمز اصطناعي مقبول فقط في هذا النموذج. الرسائل تعليمية ولا ترسل عبر الشبكة.</Text></View>;
+}
+
+export default function WebVisual({id}){return <View style={{gap:12}}>{id===31&&<HttpMessagePractice/>}{id>=31&&id<=40&&<WebWorkshop key={id} id={id}/>}{(models[id]||[]).map((model,i)=><Diagram key={id+'-'+i} model={model}/>)}</View>}
