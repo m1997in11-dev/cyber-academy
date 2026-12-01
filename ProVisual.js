@@ -103,4 +103,23 @@ function ProWorkshop({id}){
  </View>;
 }
 
-export default function ProVisual({id}){return <View style={{gap:12}}>{id>=101&&id<=140&&<ProWorkshop key={id} id={id}/>}{[...(models[id]||[]),...(extraModels[id]||[])].map((m,i)=><Scenario key={id+'-'+i} model={m}/>)}</View>}
+
+function MissionReview({id}){
+ const goals=(models[id]||[]).map(m=>m[0]);
+ const [done,D]=useState([]),[evidence,E]=useState(''),[review,R]=useState(false),[show,S]=useState(false);
+ const complete=goals.length>0&&done.length===goals.length&&evidence.trim().length>=20;
+ return <View style={{backgroundColor:'#0e1623',padding:12,borderRadius:12,gap:10}}>
+ <Text style={[t,{fontSize:17}]}>بطاقة المهمة {id}</Text>
+ <Text style={t}>نفذ المختبر أدناه ثم سجل ما لاحظته، وحدود الدليل والإجراء المقترح.</Text>
+ {goals.map((g,i)=><TouchableOpacity key={i} accessibilityRole="checkbox" accessibilityState={{checked:done.includes(i)}} onPress={()=>{D(old=>old.includes(i)?old.filter(v=>v!==i):[...old,i]);R(false)}} style={{padding:10,borderRadius:8,backgroundColor:done.includes(i)?'#065f46':'#334155'}}><Text style={t}>{done.includes(i)?'✓':'○'} {g}</Text></TouchableOpacity>)}
+ <Text style={t}>أهداف راجعتها: {done.length}/{goals.length}</Text>
+ <TextInput multiline maxLength={2000} value={evidence} onChangeText={v=>{E(v);R(false)}} placeholder="اكتب النتيجة والدليل والإصلاح المقترح" placeholderTextColor="#94a3b8" style={[t,{minHeight:100,textAlignVertical:'top',padding:10,borderWidth:1,borderColor:'#475569',borderRadius:8}]}/>
+ <TouchableOpacity accessibilityRole="button" onPress={()=>R(true)} style={{padding:12,backgroundColor:'#164e63',borderRadius:8}}><Text style={t}>مراجعة اكتمال التقرير</Text></TouchableOpacity>
+ {review&&<Text style={[t,{color:complete?'#4ade80':'#fbbf24'}]}>{complete?'اكتملت عناصر التقرير الأولية حسب تقييمك الذاتي.':'راجع الأهداف وأضف وصفا للدليل لا يقل عن 20 حرفا.'}</Text>}
+ <TouchableOpacity accessibilityRole="button" accessibilityState={{expanded:show}} onPress={()=>S(v=>!v)}><Text style={t}>{show?'إخفاء إرشادات المراجعة':'عرض إرشادات المراجعة'}</Text></TouchableOpacity>
+ {show&&(models[id]||[]).map((m,i)=><Text key={i} style={t}>{m[0]}: {m[6]}</Text>)}
+ <TouchableOpacity accessibilityRole="button" onPress={()=>{D([]);E('');R(false);S(false)}}><Text style={{color:'#5eead4',textAlign:'right',padding:8}}>مسح تقرير المهمة</Text></TouchableOpacity>
+ <Text style={t}>تقييم ذاتي للاكتمال فقط؛ لا يتحقق آليا من صحة التقرير ولا يحفظه بعد مغادرة الصفحة.</Text></View>;
+}
+
+export default function ProVisual({id}){return <View style={{gap:12}}>{id>=101&&id<=140&&<><MissionReview key={'mission-'+id} id={id}/><ProWorkshop key={id} id={id}/></>}{[...(models[id]||[]),...(extraModels[id]||[])].map((m,i)=><Scenario key={id+'-'+i} model={m}/>)}</View>}
