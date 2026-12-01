@@ -111,13 +111,14 @@ function MissionReview({id}){
  const [ready,Y]=useState(false),[status,Z]=useState('جاري استعادة التقرير');
  const key='cyber-academy:pro-report:v1:'+id;
  const queue=useRef(Promise.resolve());
- useEffect(()=>{let live=true;AsyncStorage.getItem(key).then(raw=>{if(!live)return;if(raw){const data=JSON.parse(raw);D(Array.isArray(data.done)?[...new Set(data.done.filter(i=>Number.isInteger(i)&&i>=0&&i<goals.length))]:[]);E(typeof data.evidence==='string'?data.evidence.slice(0,2000):'');}Y(true);Z('الحفظ المحلي متاح');}).catch(()=>{if(live)Z('تعذر استعادة التقرير؛ أعد فتح التدريب للمحاولة');});return()=>{live=false};},[key]);
+ const [retry,Retry]=useState(0),[loadError,LoadError]=useState(false);
+ useEffect(()=>{let live=true;Y(false);LoadError(false);Z('جاري استعادة التقرير');AsyncStorage.getItem(key).then(raw=>{if(!live)return;if(raw){const data=JSON.parse(raw);D(Array.isArray(data.done)?[...new Set(data.done.filter(i=>Number.isInteger(i)&&i>=0&&i<goals.length))]:[]);E(typeof data.evidence==='string'?data.evidence.slice(0,2000):'');}Y(true);Z('الحفظ المحلي متاح');}).catch(()=>{if(live){LoadError(true);Z('تعذر استعادة التقرير؛ لم يتم استبدال البيانات المحفوظة');}});return()=>{live=false};},[key,retry]);
  useEffect(()=>{if(!ready)return;let live=true;Z('جاري الحفظ');const value=JSON.stringify({done,evidence});queue.current=queue.current.catch(()=>{}).then(()=>AsyncStorage.setItem(key,value)).then(()=>{if(live)Z('تم الحفظ على الجهاز');}).catch(()=>{if(live)Z('تعذر الحفظ المحلي');});return()=>{live=false};},[ready,key,done,evidence]);
  const complete=goals.length>0&&done.length===goals.length&&evidence.trim().length>=20;
  return <View style={{backgroundColor:'#0e1623',padding:12,borderRadius:12,gap:10}}>
  <Text style={[t,{fontSize:17}]}>بطاقة المهمة {id}</Text>
  <Text accessibilityLiveRegion="polite" style={t}>{status}</Text>
- {!ready?<Text style={t}>انتظر استعادة التقرير قبل تحريره.</Text>:<>
+ {!ready?<><Text style={t}>{loadError?'تعذر تحميل البيانات المحلية.':'انتظر استعادة التقرير قبل تحريره.'}</Text>{loadError&&<TouchableOpacity accessibilityRole="button" onPress={()=>Retry(v=>v+1)} style={{padding:12,backgroundColor:'#164e63',borderRadius:8}}><Text style={t}>إعادة محاولة الاستعادة</Text></TouchableOpacity>}</>:<>
  <Text style={t}>نفذ المختبر أدناه ثم سجل ما لاحظته، وحدود الدليل والإجراء المقترح.</Text>
  {goals.map((g,i)=><TouchableOpacity key={i} accessibilityRole="checkbox" accessibilityState={{checked:done.includes(i)}} onPress={()=>{D(old=>old.includes(i)?old.filter(v=>v!==i):[...old,i]);R(false)}} style={{padding:10,borderRadius:8,backgroundColor:done.includes(i)?'#065f46':'#334155'}}><Text style={t}>{done.includes(i)?'✓':'○'} {g}</Text></TouchableOpacity>)}
  <Text style={t}>أهداف راجعتها: {done.length}/{goals.length}</Text>
