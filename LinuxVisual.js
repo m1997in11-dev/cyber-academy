@@ -48,4 +48,15 @@ function Workspace({id}){
  </View>;
 }
 
-export default function LinuxVisual({id}){return <View style={{gap:12}}>{id!==13&&id>=10&&id<=18&&<Workspace key={id} id={id}/>}{(models[id]||[]).map((m,i)=><Sequence key={id+'-'+i} model={m}/>)}{id===13&&<Permissions/>}{(id===17||id===18)&&<Loop python={id===18}/>}</View>}
+
+function CodeStepper({python}) {
+ const [count,C]=useState('3'),[step,S]=useState(0),[total,T]=useState(0);
+ const n=/^[0-9]+$/.test(count)?Number(count):-1;
+ const valid=n>=0&&n<=20;
+ const reset=()=>{S(0);T(0);};
+ const next=()=>{if(valid&&step<n){T(total+step+1);S(step+1);}};
+ const code=python?'total = 0\nfor n in range(1, '+(valid?n+1:'N')+'):\n    total += n\n    print(total)':'total=0\nfor ((n=1; n<='+ (valid?n:'N') +'; n++)); do\n  total=$((total+n))\n  echo "$total"\ndone';
+ return <View style={box}><Text style={text}>مختبر مراقبة المتغيرات — {python?'Python':'Bash'}</Text><Text style={text}>حدد عدد التكرارات من 0 إلى 20</Text><TextInput value={count} onChangeText={v=>{C(v);reset();}} keyboardType="number-pad" maxLength={2} style={[mono,{padding:10,borderWidth:1,borderColor:'#475569'}]}/><Text selectable style={mono}>{code}</Text><View style={{flexDirection:'row',gap:8}}>{[['n',step||'—'],['total',total]].map(([k,v])=><View key={k} style={{flex:1,padding:12,backgroundColor:'#172437',borderRadius:8}}><Text style={mono}>{k} = {v}</Text></View>)}</View><Text style={text}>{valid?'التكرار '+step+' / '+n:'أدخل عددا صحيحا من 0 إلى 20'}</Text><View style={{height:7,backgroundColor:'#334155',borderRadius:4}}><View style={{height:7,backgroundColor:'#19b5c5',borderRadius:4,width:(valid?(n===0?100:step/n*100):0)+'%'}}/></View><Text selectable style={mono}>{Array.from({length:step},(_,i)=>String((i+1)*(i+2)/2)).join('\n')||'Output: —'}</Text>{valid&&step<n&&<Btn onPress={next}>تنفيذ التكرار التالي</Btn>}{valid&&step===n&&<Text style={text}>انتهت الحلقة. المجموع: {total}</Text>}<Btn onPress={reset}>إعادة التنفيذ</Btn><Text style={text}>محاكاة محلية لكود محدد، وليست مفسرا عاما للغة.</Text></View>;
+}
+
+export default function LinuxVisual({id}){return <View style={{gap:12}}>{id!==13&&id>=10&&id<=18&&<Workspace key={id} id={id}/>}{(models[id]||[]).map((m,i)=><Sequence key={id+'-'+i} model={m}/>)}{id===13&&<Permissions/>}{(id===17||id===18)&&<CodeStepper key={id} python={id===18}/>}</View>}
