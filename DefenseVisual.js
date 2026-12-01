@@ -30,4 +30,14 @@ function DefenseWorkshop({id}){
  </View>;
 }
 
-export default function DefenseVisual({id}){return <View style={{gap:12}}>{id>=51&&id<=60&&<DefenseWorkshop key={id} id={id}/>}{(models[id]||[]).map((model,i)=><Scenario key={id+'-'+i} model={model}/>)}</View>}
+
+function EvidenceIntegrityPractice(){
+ const [step,S]=useState(0),[changed,C]=useState(false),[tested,T]=useState(false);
+ const stages=['Record evidence ID','Preserve original','Create working copy','Compare SHA-256','Document custody'];
+ const original='ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad';
+ const modified='e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855';
+ const btn=(label,press,disabled=false)=><TouchableOpacity accessibilityRole="button" disabled={disabled} onPress={press} style={{padding:12,backgroundColor:disabled?'#334155':'#164e63',borderRadius:8}}><Text style={text}>{label}</Text></TouchableOpacity>;
+ return <View style={{padding:12,backgroundColor:'#0e1623',borderRadius:12,gap:10}}><Text style={text}>مختبر سلامة الأدلة الرقمية</Text>{stages.map((n,i)=><Text key={n} style={mono}>{i<step?'DONE':i===step?'NEXT':'WAIT'}: {n}</Text>)}{btn('تنفيذ الخطوة الافتراضية التالية',()=>S(v=>Math.min(5,v+1)),step>=5)}<Text selectable style={mono}>{'Original SHA-256 (abc):\n'+original+'\nWorking copy SHA-256:\n'+(changed?modified:original)}</Text>{btn(changed?'استعادة النسخة الافتراضية':'محاكاة تغيير النسخة إلى ملف فارغ',()=>{C(v=>!v);T(false)},step<3)}{btn('مقارنة البصمات',()=>T(true),step<3)}{tested&&<Text style={mono}>{changed?'MISMATCH: investigate':'MATCH: identical digest'}</Text>}<Text style={text}>البصمات هنا قيم SHA-256 معروفة مسبقا للنص abc والملف الفارغ، وليست حسابا حيا. تطابق البصمة يدعم سلامة المحتوى ولا يثبت سلسلة الحيازة وحده. سجل هوية الدليل والوقت والمسؤول وكل انتقال واحفظ الأصل دون تعديل.</Text>{btn('إعادة المختبر',()=>{S(0);C(false);T(false)})}</View>;
+}
+
+export default function DefenseVisual({id}){return <View style={{gap:12}}>{id===51&&<EvidenceIntegrityPractice/>}{id>=51&&id<=60&&<DefenseWorkshop key={id} id={id}/>}{(models[id]||[]).map((model,i)=><Scenario key={id+'-'+i} model={model}/>)}</View>}
