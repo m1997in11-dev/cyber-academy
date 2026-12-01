@@ -1,4 +1,5 @@
-import React,{useState} from 'react';
+import React,{useState,useEffect,useRef} from 'react';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import {View,Text,TouchableOpacity,TextInput} from 'react-native';
 import {Ionicons} from '@expo/vector-icons';
 const models={
@@ -107,9 +108,16 @@ function ProWorkshop({id}){
 function MissionReview({id}){
  const goals=(models[id]||[]).map(m=>m[0]);
  const [done,D]=useState([]),[evidence,E]=useState(''),[review,R]=useState(false),[show,S]=useState(false);
+ const [ready,Y]=useState(false),[status,Z]=useState('جاري استعادة التقرير');
+ const key='cyber-academy:pro-report:v1:'+id;
+ const queue=useRef(Promise.resolve());
+ useEffect(()=>{let live=true;AsyncStorage.getItem(key).then(raw=>{if(!live)return;if(raw){const data=JSON.parse(raw);D(Array.isArray(data.done)?[...new Set(data.done.filter(i=>Number.isInteger(i)&&i>=0&&i<goals.length))]:[]);E(typeof data.evidence==='string'?data.evidence.slice(0,2000):'');}Y(true);Z('الحفظ المحلي متاح');}).catch(()=>{if(live)Z('تعذر استعادة التقرير؛ أعد فتح التدريب للمحاولة');});return()=>{live=false};},[key]);
+ useEffect(()=>{if(!ready)return;let live=true;Z('جاري الحفظ');const value=JSON.stringify({done,evidence});queue.current=queue.current.catch(()=>{}).then(()=>AsyncStorage.setItem(key,value)).then(()=>{if(live)Z('تم الحفظ على الجهاز');}).catch(()=>{if(live)Z('تعذر الحفظ المحلي');});return()=>{live=false};},[ready,key,done,evidence]);
  const complete=goals.length>0&&done.length===goals.length&&evidence.trim().length>=20;
  return <View style={{backgroundColor:'#0e1623',padding:12,borderRadius:12,gap:10}}>
  <Text style={[t,{fontSize:17}]}>بطاقة المهمة {id}</Text>
+ <Text accessibilityLiveRegion="polite" style={t}>{status}</Text>
+ {!ready?<Text style={t}>انتظر استعادة التقرير قبل تحريره.</Text>:<>
  <Text style={t}>نفذ المختبر أدناه ثم سجل ما لاحظته، وحدود الدليل والإجراء المقترح.</Text>
  {goals.map((g,i)=><TouchableOpacity key={i} accessibilityRole="checkbox" accessibilityState={{checked:done.includes(i)}} onPress={()=>{D(old=>old.includes(i)?old.filter(v=>v!==i):[...old,i]);R(false)}} style={{padding:10,borderRadius:8,backgroundColor:done.includes(i)?'#065f46':'#334155'}}><Text style={t}>{done.includes(i)?'✓':'○'} {g}</Text></TouchableOpacity>)}
  <Text style={t}>أهداف راجعتها: {done.length}/{goals.length}</Text>
@@ -119,7 +127,7 @@ function MissionReview({id}){
  <TouchableOpacity accessibilityRole="button" accessibilityState={{expanded:show}} onPress={()=>S(v=>!v)}><Text style={t}>{show?'إخفاء إرشادات المراجعة':'عرض إرشادات المراجعة'}</Text></TouchableOpacity>
  {show&&(models[id]||[]).map((m,i)=><Text key={i} style={t}>{m[0]}: {m[6]}</Text>)}
  <TouchableOpacity accessibilityRole="button" onPress={()=>{D([]);E('');R(false);S(false)}}><Text style={{color:'#5eead4',textAlign:'right',padding:8}}>مسح تقرير المهمة</Text></TouchableOpacity>
- <Text style={t}>تقييم ذاتي للاكتمال فقط؛ لا يتحقق آليا من صحة التقرير ولا يحفظه بعد مغادرة الصفحة.</Text></View>;
+ <Text style={t}>تقييم ذاتي للاكتمال فقط؛ لا يتحقق آليا من صحة التقرير. يحفظ النص والأهداف محليا دون تشفير إضافي؛ لا تدخل أسرارا أو بيانات شخصية.</Text></>}</View>;
 }
 
 export default function ProVisual({id}){return <View style={{gap:12}}>{id>=101&&id<=140&&<><MissionReview key={'mission-'+id} id={id}/><ProWorkshop key={id} id={id}/></>}{[...(models[id]||[]),...(extraModels[id]||[])].map((m,i)=><Scenario key={id+'-'+i} model={m}/>)}</View>}
